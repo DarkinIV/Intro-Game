@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 // The enemy's brain. It's always in one of these states:
 //   Idle           hasn't noticed the player yet
-//   Chase          runs at the player until it's in range of the attack it picked
+//   Chase          gets in range of the attack it picked, and picks another if the player ends up too far off
 //   Circle         in a group fight, walks round the player while it waits for its turn to attack
 //   Attack         plays the attack, only tracking the player for the first moment
 //   Recover        a short pause after attacking, the player's chance to hit back
@@ -53,6 +53,10 @@ public class EnemyController : MonoBehaviour
     [Header("Attacks")]
     [SerializeField] List<EnemyAttack> attacks = new List<EnemyAttack>();
     [SerializeField] float recoveryTime = 0.8f; // pause after every attack
+    [Tooltip("When the attack it picked doesn't fit the distance, how long it waits before checking again, in seconds")]
+    [SerializeField] float repickTime = 0.5f;
+    [Tooltip("If the player is more than this far outside the attack's min-max range at that check, it picks another attack")]
+    [SerializeField] float repickDistance = 2f;
 
     [Header("Spotting")]
     [Tooltip("Animator trigger played the first time it sees the player, like a roar. Leave empty for none")]
@@ -93,7 +97,8 @@ public class EnemyController : MonoBehaviour
     EnemyCombat combat;
 
     Transform target;
-    EnemyAttack currentAttack;
+    EnemyAttack currentAttack; // the attack it picked, until it's done or it picks another
+    float nextRepickTime;
     Quaternion homeRotation;
     float stateStartTime;
     float stunnedUntil;
@@ -419,17 +424,40 @@ public class EnemyController : MonoBehaviour
         if (distance > turnRequestDistance + 2f)
             ReleaseTurn();
 
-        // Plan the next attack. Prefer one that fits the distance we're at, otherwise any that's ready.
+        // Pick an attack, preferring one that fits the distance we're at
         if (currentAttack == null || !currentAttack.IsReady)
+        {
             currentAttack = PickAttack(distance) ?? PickAttack(-1f);
+            nextRepickTime = Time.time + repickTime;
+        }
+
+        // The attack doesn't fit the distance. Every repickTime, if the player is still more than
+        // repickDistance outside its range, pick again. Otherwise keep it and get into range.
+        float outOfRange = currentAttack != null ? OutOfRange(currentAttack, distance) : 0f;
+        if (outOfRange > 0f && Time.time >= nextRepickTime)
+        {
+            nextRepickTime = Time.time + repickTime;
+
+            if (outOfRange > repickDistance)
+                currentAttack = PickAttack(distance) ?? PickAttack(-1f);
+        }
 
         // With every attack on cooldown it just gets close and waits
-        float range = currentAttack != null ? currentAttack.maxRange : agent.stoppingDistance;
+        float maxRange = currentAttack != null ? currentAttack.maxRange : agent.stoppingDistance;
+        float minRange = currentAttack != null ? currentAttack.minRange : 0f;
 
-        if (distance > range)
+        if (distance > maxRange)
         {
             MoveTo(target.position, stats.GetMoveSpeed());
             TurnTowards(agent.desiredVelocity);
+            return;
+        }
+
+        // Too close for this attack (like a ranged one), so step back while facing the player
+        if (distance < minRange)
+        {
+            MoveTo(transform.position - toTarget.normalized, stats.GetMoveSpeed() * walkMultiplier);
+            TurnTowards(toTarget);
             return;
         }
 
@@ -439,6 +467,16 @@ public class EnemyController : MonoBehaviour
 
         if (currentAttack != null && currentAttack.IsReady && Vector3.Angle(transform.forward, toTarget) <= currentAttack.maxAngle)
             BeginAttack();
+    }
+
+    // How far outside the attack's min-max range the player is (0 when it fits)
+    float OutOfRange(EnemyAttack attack, float distance)
+    {
+        if (distance > attack.maxRange)
+            return distance - attack.maxRange;
+        if (distance < attack.minRange)
+            return attack.minRange - distance;
+        return 0f;
     }
 
     void BeginAttack()
@@ -551,7 +589,7 @@ public class EnemyController : MonoBehaviour
         if (!attack.IsReady)
             return false;
 
-        return distance < 0f || (distance >= attack.minRange && distance <= attack.maxRange);
+        return distance < 0f || OutOfRange(attack, distance) == 0f;
     }
 
     // Moving and turning
@@ -640,9 +678,33 @@ public class EnemyController : MonoBehaviour
     {
         attacks = newAttacks;
 
-        // Plan the next attack from the new list (unless it's in the middle of one)
+        // Pick from the new list (unless it's in the middle of an attack)
         if (currentState != State.Attack)
             currentAttack = null;
+    }
+
+    // Called by EnemyAmbush when it springs: it already knows where the player is,
+    // so it skips spotting them and goes straight into the named attack, facing them
+    public void AmbushAttack(Transform player, string attackName)
+    {
+        Notice(player, true);
+
+        foreach (EnemyAttack attack in attacks)
+        {
+            if (attack.name != attackName)
+                continue;
+
+            // Snap round to face them (a rooted tree has no turn speed)
+            Vector3 toPlayer = Flat(player.position - transform.position);
+            if (toPlayer.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.LookRotation(toPlayer);
+
+            currentAttack = attack;
+            BeginAttack();
+            return;
+        }
+
+        // No attack with that name, so it just fights normally
     }
 
     void Die()

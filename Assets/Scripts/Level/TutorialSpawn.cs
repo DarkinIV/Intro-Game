@@ -1,9 +1,9 @@
+using System.Collections;
 using UnityEngine;
-
-// A trigger that shows one of UIManager's tutorials the first time the player walks into it
+// A trigger that queues tutorials when the player enters it
 public class TutorialSpawn : MonoBehaviour
 {
-    [SerializeField] int collisionID; // which tutorial in UIManager's list to show
+    [SerializeField] int[] collisionIDs; // which tutorials in UIManager's list to show
 
     bool shown;
 
@@ -13,6 +13,25 @@ public class TutorialSpawn : MonoBehaviour
             return;
 
         shown = true;
-        UIManager.instance.ShowTutorial(collisionID);
+        StartCoroutine(ShowTutorials());
+    }
+
+    IEnumerator ShowTutorials()
+    {
+        UIManager ui = UIManager.instance;
+
+        ui.KeepTutorialPaused = true;
+
+        foreach (int collisionID in collisionIDs)
+        {
+            ui.ShowTutorial(collisionID);
+
+            // Wait until E dismisses the current tutorial
+            yield return new WaitUntil(() => !ui.tutorialSlotPrefab.gameObject.activeSelf);
+        }
+
+        // All tutorials finished
+        ui.KeepTutorialPaused = false;
+        Time.timeScale = 1f;
     }
 }

@@ -11,7 +11,7 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    // Animator parameters, turned into numbers once instead of looking up the name every frame
+    #region Cached Animator parameter
     static readonly int MoveStateParam = Animator.StringToHash("MoveState");
     static readonly int HorizontalParam = Animator.StringToHash("Horizontal");
     static readonly int VerticalParam = Animator.StringToHash("Vertical");
@@ -20,6 +20,8 @@ public class PlayerController : MonoBehaviour
     static readonly int DashTrigger = Animator.StringToHash("Dash");
     static readonly int DrinkTrigger = Animator.StringToHash("Drink");
     static readonly int StaggerTrigger = Animator.StringToHash("Stagger");
+    static readonly int GrabbedTrigger = Animator.StringToHash("Grabbed");
+    #endregion
 
     // Reused by the ground, wall and ceiling checks so they don't make new arrays every frame
     static RaycastHit[] castHits = new RaycastHit[16];
@@ -70,7 +72,7 @@ public class PlayerController : MonoBehaviour
     [Header("Combat")]
     [SerializeField] float lockOnRange = 12f;
     [SerializeField] float lockLossRange = 24f;
-    
+
     protected CharacterController controller;
     protected PlayerStats stats;
     protected PlayerCombat combat;
@@ -83,9 +85,11 @@ public class PlayerController : MonoBehaviour
     Vector3 lastMoveDirection = Vector3.forward;
     float verticalVelocity;
     bool isSprinting;
+    float nextDrinkTime;
+
+    // Lock on
     Transform lockedTarget;
     CharacterStats lockedEnemyStats; // the locked enemy's stats, so we don't look them up every frame
-    float nextDrinkTime;
 
     // Jumping
     float lastGroundedTime = -999f;
@@ -117,26 +121,34 @@ public class PlayerController : MonoBehaviour
     Vector3 wallKickVelocity;
     float wallKickUntil;
 
+    // Held by an enemy grab (EnemyCombat.StartGrab)
+    CharacterCombat grabbedBy;
+    Transform grabPoint; // where we're carried
+    float grabbedUntil;
+    const float maxGrabTime = 6f; // lets go by itself in case the release event is missing
+
+    public bool IsGrounded { get; private set; }
+    public bool ExternalControl { get; private set; }
     public bool IsDashing { get; private set; }
     public bool IsSliding { get; private set; }
     public bool IsWallRunning { get; private set; }
     public bool IsWallClimbing { get; private set; }
-    public bool IsGrounded { get; private set; }
-    public bool ExternalControl { get; private set; }
+    public bool IsGrabbed => grabbedBy != null && Time.time < grabbedUntil;
+    public bool Helpless => stats.IsStaggered || IsGrabbed;
 
-    public bool IsOnWall => IsWallRunning || IsWallClimbing;
-    public bool IsBusy => ExternalControl || IsDashing || IsSliding || IsOnWall || stats.IsStaggered;
+    // Doing something that stops attacking, drinking, interacting and blocking
+    public bool IsBusy => ExternalControl || IsDashing || IsSliding || IsWallRunning || IsWallClimbing || Helpless;
+
     public Transform LockTarget => lockedTarget;
     public Vector3 MoveDirection => moveDirection;
     public int AirJumpsLeft => Mathf.Max(0, stats.AirJumps - airJumpsUsed);
-    public float DashCooldownRemaining => Mathf.Max(0, nextDashTime - Time.time);
-    public float DashCooldownDuration => dashCooldown;
 
-    // Gravity is worked out so a normal jump reaches jumpHeight in timeToApex seconds.
-    // Agility then makes the jump itself a bit higher for some characters.
+    // Gravity is worked out so a normal jump reaches jumpHeight in timeToApex seconds
     float Gravity => 2f * jumpHeight / (timeToApex * timeToApex);
     float JumpSpeed => Mathf.Sqrt(2f * Gravity * jumpHeight * stats.JumpHeightMultiplier);
     bool JumpBuffered => Time.time - lastJumpPressedTime <= jumpBufferTime;
+
+    #region Virtual Methods
 
     protected virtual void Awake()
     {
@@ -167,12 +179,7 @@ public class PlayerController : MonoBehaviour
         stats.OnHitAvoided -= HandleHitAvoided;
         stats.OnStaggered -= Stagger;
 
-        CancelDash();
-        if (IsSliding)
-            EndSlide();
-
-        IsWallRunning = false;
-        IsWallClimbing = false;
+        StopMovementActions();
         ExternalControl = false;
     }
 
@@ -182,20 +189,34 @@ public class PlayerController : MonoBehaviour
         if (stats.IsDead || Time.timeScale == 0f)
             return;
 
-        ReadMoveInput();
         UpdateGrounded();
+        UpdateLockOn();
+
+        // Staggered or grabbed: ignore all input until it's over
+        if (Helpless)
+        {
+            moveDirection = Vector3.zero;
+
+            // While grabbed LateUpdate keeps us at the enemy's grab point instead
+            if (!IsGrabbed)
+                MoveWithGravity(Vector3.zero);
+
+            UpdateAbilities(false);
+            UpdateMoveAnimation();
+            return;
+        }
+
+        ReadMoveInput();
 
         // Only one of these moves the player each frame.
         // Abilities that move the player call MoveExternal, and the dash moves us in its coroutine.
         if (ExternalControl || IsDashing) { }
         else if (IsSliding) ContinueSlide();
-        else if (IsOnWall || TryStartWall()) ContinueWall();
+        else if (IsWallRunning || IsWallClimbing || TryStartWall()) ContinueWall();
         else Move();
 
-        if (Input.GetKeyDown(KeyCode.LeftControl))
+        if (Input.GetKeyDown(KeyCode.LeftShift))
             Dash();
-
-        UpdateLockOn();
 
         if (!IsBusy)
         {
@@ -205,60 +226,17 @@ public class PlayerController : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.E))
                 interactor.TryInteract();
 
-            // Can't start another drink until this one has finished
-            if (Input.GetKeyDown(KeyCode.Q) && Time.time >= nextDrinkTime && stats.CanDrinkPotion)
-            {
-                nextDrinkTime = Time.time + drinkTime;
-                animator.SetTrigger(DrinkTrigger);
-            }
+            if (Input.GetKeyDown(KeyCode.Q))
+                TryDrinkPotion();
         }
 
-        HandleAbilityKeys();
+        UpdateAbilities(true);
         UpdateMoveAnimation();
     }
 
-    void UpdateMoveAnimation()
-    {
-        Vector3 velocity = controller.velocity;
-        velocity.y = 0f;
-        bool moving = velocity.magnitude > 0.1f && moveDirection.magnitude > 0.1f;
-
-        float moveState = 0f; //0 idle, 1 walk, 2 run, 3 sprint
-        if (moving)
-            moveState = isSprinting ? 3f : 2f;
-
-        animator.SetFloat(MoveStateParam, moveState, 0.1f, Time.deltaTime);
-        if (lockedTarget)
-        {
-            animator.SetFloat(HorizontalParam, Input.GetAxis("Horizontal"), 0.1f, Time.deltaTime);
-            animator.SetFloat(VerticalParam, Input.GetAxis("Vertical"), 0.1f, Time.deltaTime);
-        }
-        else
-        {
-            animator.SetFloat(HorizontalParam, 0f, 0.1f, Time.deltaTime);
-            animator.SetFloat(VerticalParam, 0f, 0.1f, Time.deltaTime);
-        }
-    }
-
-    // The ability keys are set in the character's data
-    void HandleAbilityKeys()
-    {
-        // No abilities while staggered and held ones stop
-        bool canAct = !stats.IsStaggered;
-
-        foreach (Ability ability in stats.Abilities)
-        {
-            if (ability is ChanneledAbility channel)
-                UpdateChannel(channel, channel.Tick(canAct && Input.GetKey(channel.Key) && CanChannel(channel)));
-            else if (canAct && Input.GetKeyDown(ability.Key))
-                ability.TryUse(this);
-        }
-
-        if (canAct && stats.Ultimate != null && Input.GetKeyDown(stats.Ultimate.Key))
-            stats.Ultimate.TryUse(this);
-    }
-
-    // Moving
+    #endregion
+    
+    // INPUT AND ANIMATIONS
 
     void ReadMoveInput()
     {
@@ -277,13 +255,56 @@ public class PlayerController : MonoBehaviour
         if (moveDirection.magnitude > 1)
             moveDirection.Normalize();
 
-        // Meditating or reeling from a stagger
-        if (MovementBlocked || stats.IsStaggered)
+        // Like meditating
+        if (MovementBlocked)
             moveDirection = Vector3.zero;
 
-        if (Input.GetKeyDown(KeyCode.Space) && !stats.IsStaggered)
+        if (Input.GetKeyDown(KeyCode.Space))
             lastJumpPressedTime = Time.time;
     }
+
+    // The ability keys are set in the character's data. When we can't act nothing starts and held ones stop.
+    void UpdateAbilities(bool canAct)
+    {
+        foreach (Ability ability in stats.Abilities)
+        {
+            if (ability is ChanneledAbility channel)
+                UpdateChannel(channel, channel.Tick(canAct && Input.GetKey(channel.Key) && CanChannel(channel)));
+            else if (canAct && Input.GetKeyDown(ability.Key))
+                ability.TryUse(this);
+        }
+
+        if (canAct && stats.Ultimate != null && Input.GetKeyDown(stats.Ultimate.Key))
+            stats.Ultimate.TryUse(this);
+    }
+
+    // Can't start another drink until this one has finished
+    void TryDrinkPotion()
+    {
+        if (Time.time < nextDrinkTime || !stats.CanDrinkPotion)
+            return;
+
+        nextDrinkTime = Time.time + drinkTime;
+        animator.SetTrigger(DrinkTrigger);
+    }
+
+    void UpdateMoveAnimation()
+    {
+        Vector3 velocity = controller.velocity;
+        velocity.y = 0f;
+        bool moving = velocity.magnitude > 0.1f && moveDirection.magnitude > 0.1f;
+
+        // 0 idle, 1 walk, 2 run, 3 sprint
+        float moveState = !moving ? 0f : (isSprinting ? 3f : 2f);
+        animator.SetFloat(MoveStateParam, moveState, 0.1f, Time.deltaTime);
+
+        // The strafing animations are only used while locked on
+        bool strafing = lockedTarget != null && !Helpless;
+        animator.SetFloat(HorizontalParam, strafing ? Input.GetAxis("Horizontal") : 0f, 0.1f, Time.deltaTime);
+        animator.SetFloat(VerticalParam, strafing ? Input.GetAxis("Vertical") : 0f, 0.1f, Time.deltaTime);
+    }
+
+    // MOVEMENT
 
     void Move()
     {
@@ -295,7 +316,7 @@ public class PlayerController : MonoBehaviour
 
         HandleJump();
 
-        if (!combat.IsCommitted && !stats.IsStaggered)
+        if (!combat.IsCommitted)
         {
             // Face the locked enemy, unless we're sprinting away
             if (lockedTarget != null && !isSprinting)
@@ -322,13 +343,13 @@ public class PlayerController : MonoBehaviour
 
     void UpdateSprint()
     {
-        // Sprinting only starts on a fresh Shift press, not by holding it from before
+        // Sprinting only starts on a fresh Alt press, not by holding it from before
         if (combat.IsMovementLocked)
             isSprinting = false;
-        else if (Input.GetKeyDown(KeyCode.LeftShift) && moveDirection.magnitude > 0.1f)
-            isSprinting = true;
+        else if (Input.GetKeyDown(KeyCode.LeftAlt) && moveDirection.magnitude > 0.1f)
+            isSprinting = !isSprinting;
 
-        if (!Input.GetKey(KeyCode.LeftShift) || moveDirection.magnitude <= 0.1f)
+        if (moveDirection.magnitude <= 0.1f)
             isSprinting = false;
 
         // Stop sprinting when we run out of stamina
@@ -408,7 +429,17 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    // Jumping
+    // Ends a dash, slide or wall run/climb (before a new dash, a stagger, a grab or an ability that moves us)
+    void StopMovementActions()
+    {
+        CancelDash();
+        if (IsSliding)
+            EndSlide();
+        if (IsWallRunning || IsWallClimbing)
+            EndWall();
+    }
+
+    // JUMPING
 
     void HandleJump()
     {
@@ -431,6 +462,7 @@ public class PlayerController : MonoBehaviour
                 ConsumeJump();
             }
         }
+        // With no air jumps left the press stays buffered, so it still counts if we land in time
     }
 
     void Jump()
@@ -447,11 +479,11 @@ public class PlayerController : MonoBehaviour
         lastJumpPressedTime = -999f;
     }
 
-    // Dashing
+    // DASHING
 
     void Dash()
     {
-        if (IsDashing || IsSliding || ExternalControl || combat.IsCommitted || stats.IsStaggered || Time.time < nextDashTime)
+        if (IsDashing || IsSliding || ExternalControl || combat.IsCommitted || Time.time < nextDashTime)
             return;
 
         // Pressing dash while sprinting does a slide instead
@@ -472,11 +504,7 @@ public class PlayerController : MonoBehaviour
     // Abilities can call this for a free dash (no stamina or cooldown check)
     protected void StartDash(Vector3 direction)
     {
-        if (IsSliding)
-            EndSlide();
-        if (IsOnWall)
-            EndWall();
-
+        StopMovementActions();
         combat.CancelAttack();
 
         direction.y = 0;
@@ -484,11 +512,7 @@ public class PlayerController : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(direction);
 
         nextDashTime = Time.time + dashCooldown;
-
-        if (dashRoutine != null)
-            StopCoroutine(dashRoutine);
         dashRoutine = StartCoroutine(DashMovement(direction));
-
         animator.SetTrigger(DashTrigger);
 
         OnDashStarted();
@@ -534,20 +558,7 @@ public class PlayerController : MonoBehaviour
             OnPerfectDodge(attacker);
     }
 
-    void Stagger()
-    {
-        combat.CancelAttack();
-        CancelDash();
-        if (IsSliding)
-            EndSlide();
-        if (IsOnWall)
-            EndWall();
-
-        isSprinting = false;
-        animator.SetTrigger(StaggerTrigger);
-    }
-
-    // Sliding
+    // SLIDING
 
     void TryStartSlide()
     {
@@ -608,7 +619,7 @@ public class PlayerController : MonoBehaviour
         return true;
     }
 
-    // Wall running and climbing
+    // CLIMBING
 
     bool TryStartWall()
     {
@@ -717,9 +728,8 @@ public class PlayerController : MonoBehaviour
         // Climbed past the top of the wall, so hop up over the edge
         if (IsWallClimbing && !wallThere && wallTimer > 0.1f)
         {
-            wallKickVelocity = -wallNormal * 2f;
-            wallKickUntil = Time.time + 0.25f;
             EndWall();
+            KickOffWall(-wallNormal * 2f);
             verticalVelocity = JumpSpeed * 0.7f;
             airJumpsUsed = 0;
             return;
@@ -767,13 +777,18 @@ public class PlayerController : MonoBehaviour
             push += wallDirection * wallSpeed * 0.6f;
 
         EndWall();
+        KickOffWall(push);
         ConsumeJump();
         verticalVelocity = JumpSpeed;
         airJumpsUsed = 0; //double jump is available again after a wall jump
 
         transform.rotation = Quaternion.LookRotation(new Vector3(wallNormal.x, 0f, wallNormal.z));
+    }
 
-        wallKickVelocity = push;
+    // A short push away from the wall that Move adds on for a moment
+    void KickOffWall(Vector3 velocity)
+    {
+        wallKickVelocity = velocity;
         wallKickUntil = Time.time + 0.25f;
     }
 
@@ -785,15 +800,80 @@ public class PlayerController : MonoBehaviour
         nextWallTime = Time.time + 0.2f; //tiny wait before grabbing another wall
     }
 
+    // STAGGER/GRAB
+
+    // Hits wore our poise down to nothing (CharacterStats works that out), or a grab dropped us
+    void Stagger()
+    {
+        InterruptActions();
+        animator.SetTrigger(StaggerTrigger);
+    }
+
+    // Called by EnemyCombat.StartGrab. We're held until it lets go (ReleaseGrab, or its attack ends).
+    // With a hold point we get carried around with it, otherwise we stay where we were caught.
+    public void GetGrabbed(CharacterCombat grabber, Transform holdPoint)
+    {
+        grabbedBy = grabber;
+        grabPoint = holdPoint;
+        grabbedUntil = Time.time + maxGrabTime;
+        verticalVelocity = 0f; // so we don't carry on a jump when we're dropped
+
+        InterruptActions();
+        FaceGrabber();
+        animator.SetTrigger(GrabbedTrigger);
+    }
+
+    // Being dropped knocks us off balance, so it plays the stagger
+    public void Release(CharacterCombat grabber)
+    {
+        if (grabbedBy != grabber)
+            return;
+
+        bool wasHeld = IsGrabbed; // false if the 6 second safety limit already let us go
+        grabbedBy = null;
+        grabPoint = null;
+
+        if (wasHeld)
+            stats.Stagger();
+    }
+
+    // Runs after the enemy's animation has moved its hand this frame so we stay right in it.
+    void LateUpdate()
+    {
+        if (!IsGrabbed || grabPoint == null)
+            return;
+
+        FaceGrabber();
+
+        // Put the middle of our body on the grab point. The CharacterController is switched off for
+        // a moment so it doesn't try to push against anything on the way.
+        controller.enabled = false;
+        transform.position = grabPoint.position - transform.rotation * controller.center;
+        controller.enabled = true;
+    }
+
+    // Look at the enemy holding us
+    void FaceGrabber()
+    {
+        Vector3 toGrabber = grabbedBy.transform.position - transform.position;
+        toGrabber.y = 0f;
+        if (toGrabber.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.LookRotation(toGrabber);
+    }
+
+    // Stops whatever we were doing (staggered or grabbed)
+    void InterruptActions()
+    {
+        combat.CancelAttack();
+        StopMovementActions();
+        isSprinting = false;
+    }
+
     // For abilities that move the player themselves (like the Acrobat's zip and slam)
+
     protected void BeginExternalControl()
     {
-        CancelDash();
-        if (IsSliding)
-            EndSlide();
-        if (IsOnWall)
-            EndWall();
-
+        StopMovementActions();
         ExternalControl = true;
     }
 
@@ -808,7 +888,7 @@ public class PlayerController : MonoBehaviour
         verticalVelocity = velocity.y;
     }
 
-    // Lock on
+    // LOCK ON
 
     void UpdateLockOn()
     {
@@ -851,7 +931,8 @@ public class PlayerController : MonoBehaviour
 
         foreach (EnemyCombat enemy in FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
         {
-            if (enemy.GetComponent<CharacterStats>().IsDead)
+            // Dead, or still disguised (an ambush enemy's brain is switched off until it springs)
+            if (enemy.GetComponent<CharacterStats>().IsDead || !enemy.GetComponent<EnemyController>().enabled)
                 continue;
 
             if (Vector3.Distance(transform.position, enemy.transform.position) > lockOnRange)

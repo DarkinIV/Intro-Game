@@ -2906,8 +2906,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Play
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
-  m_sharedMaterial: {fileID: 7415666180722647667, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
+  m_sharedMaterial: {fileID: 3472538388880362801, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4164,6 +4164,79 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 627139029}
   m_CullTransparentMesh: 1
+--- !u!1001 &637472642
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.24
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 16.79
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2728fb00258cd574f80418658c80f3a0, type: 2}
+    - target: {fileID: 919132149155446097, guid: 575371dd6474745469a97c052fac506a, type: 3}
+      propertyPath: m_Name
+      value: Meshy_AI_Kitten_on_the_Inferna_1123232738_texture
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 575371dd6474745469a97c052fac506a, type: 3}
 --- !u!1001 &711040267
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4301,8 +4374,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Jester
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
-  m_sharedMaterial: {fileID: 7415666180722647667, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
+  m_sharedMaterial: {fileID: 3472538388880362801, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14679,8 +14752,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Fortune Teller
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
-  m_sharedMaterial: {fileID: 7415666180722647667, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
+  m_sharedMaterial: {fileID: 3472538388880362801, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -15001,8 +15074,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Fallen Knight
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
-  m_sharedMaterial: {fileID: 7415666180722647667, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
+  m_sharedMaterial: {fileID: 3472538388880362801, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -23163,3 +23236,4 @@ SceneRoots:
   - {fileID: 1745417555}
   - {fileID: 145974608}
   - {fileID: 1536159352}
+  - {fileID: 637472642}

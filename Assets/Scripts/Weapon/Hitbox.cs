@@ -60,11 +60,7 @@ public class Hitbox : MonoBehaviour
         if (!active || owner == null)
             return;
 
-        // Don't hit other weapon hitboxes
-        if (other.GetComponent<Hitbox>() != null)
-            return;
-
-        // Shields intercept attacks
+        // Shields intercept attacks (they're triggers, so they're checked before triggers get skipped)
         Shield shield = other.GetComponent<Shield>();
         if (shield != null)
         {
@@ -72,6 +68,10 @@ public class Hitbox : MonoBehaviour
                 shield.Block(owner);
             return;
         }
+
+        // Other triggers aren't bodies (weapon hitboxes, ambush trigger areas, tutorial zones...)
+        if (other.isTrigger)
+            return;
 
         CharacterStats victim = other.GetComponentInParent<CharacterStats>();
 

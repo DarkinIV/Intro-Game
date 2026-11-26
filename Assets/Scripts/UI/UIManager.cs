@@ -53,9 +53,10 @@ public class UIManager : MonoBehaviour
     [SerializeField] Transform abilitySlotParent;       // a slot gets spawned here for each ability
 
     [Header("Tutorial")]
-    [SerializeField] TutorialSlotUI tutorialSlotPrefab;
+    public TutorialSlotUI tutorialSlotPrefab;
     public List<TutorialData> tutorials = new List<TutorialData>();
-    bool destroyTrigger = false;
+    public bool KeepTutorialPaused { get; set; }
+
 
     [Header("Interaction")]
     [SerializeField] GameObject interactionPanel;
@@ -190,19 +191,14 @@ public class UIManager : MonoBehaviour
     // The game is paused while a tutorial is open, until the player presses E
     public void ShowTutorial(int collisionID)
     {
-        TutorialData tutorial = tutorials[collisionID];
-
-        // Tutorials for one character are skipped for the others
-        if (tutorial.onlyFor != null && tutorial.onlyFor != playerStats.Character)
-            return;
-
-        tutorialSlotPrefab.Setup(tutorial);
-        tutorialSlotPrefab.gameObject.SetActive(true);
-        Time.timeScale = 0f;
+        ShowTutorial(tutorials[collisionID]);
     }
 
     public void ShowTutorial(TutorialData tutorial)
     {
+        if (tutorial == null)
+            return;
+
         // Tutorials for one character are skipped for the others
         if (tutorial.onlyFor != null && tutorial.onlyFor != playerStats.Character)
             return;
@@ -215,7 +211,9 @@ public class UIManager : MonoBehaviour
     public void HideTutorial()
     {
         tutorialSlotPrefab.gameObject.SetActive(false);
-        Time.timeScale = 1f;
+
+        if (!KeepTutorialPaused)
+            Time.timeScale = 1f;
     }
 
     // Bars

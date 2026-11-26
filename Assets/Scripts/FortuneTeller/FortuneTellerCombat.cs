@@ -103,6 +103,10 @@ public class FortuneTellerCombat : PlayerCombat
             if (enemyStats.IsDead || Vector3.Distance(transform.position, enemy.transform.position) > data.range)
                 continue;
 
+            // Still disguised (an ambush enemy), marking it would give the trap away
+            if (!enemy.GetComponent<EnemyController>().enabled)
+                continue;
+
             if (!IsOnScreen(enemy.transform.position + Vector3.up))
                 continue;
 

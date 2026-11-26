@@ -139,11 +139,18 @@ public class CharacterStats : MonoBehaviour
         lastPoiseHitTime = Time.time;
 
         if (poise <= 0)
-        {
-            poise = maxPoise.Value;
-            staggeredUntil = Time.time + staggerTime;
-            OnStaggered?.Invoke();
-        }
+            Stagger();
+    }
+
+    // Staggers straight away (poise ran out, or the player got dropped by a grab)
+    public void Stagger()
+    {
+        if (IsDead)
+            return;
+
+        poise = maxPoise.Value;
+        staggeredUntil = Time.time + staggerTime;
+        OnStaggered?.Invoke();
     }
 
     // Hits don't wear down poise for a while (like during a stun)

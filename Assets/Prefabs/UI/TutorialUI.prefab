@@ -350,10 +350,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Press         To Dismiss
+  m_text: Press    To Dismiss
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
-  m_sharedMaterial: {fileID: 7415666180722647667, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
+  m_sharedMaterial: {fileID: 3472538388880362801, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -388,7 +388,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2
-  m_wordSpacing: 3
+  m_wordSpacing: -4.11
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
@@ -490,8 +490,8 @@ MonoBehaviour:
     Jumping allows
     you to climb these areas'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
-  m_sharedMaterial: {fileID: 7415666180722647667, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
+  m_sharedMaterial: {fileID: 3472538388880362801, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -526,7 +526,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 2
-  m_wordSpacing: 3
+  m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
@@ -592,7 +592,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -4, y: -4}
+  m_SizeDelta: {x: 43.99999, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8641880609387602603
 CanvasRenderer:
@@ -615,15 +615,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8113208, g: 0.8113208, b: 0.8113208, a: 1}
+  m_Color: {r: 0.7830189, g: 0.7830189, b: 0.7830189, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1637123456, guid: 114b967ed6508be48ab1be0934c94cf4, type: 3}
-  m_Type: 1
+  m_Sprite: {fileID: 1288186263, guid: d8434d9c48b55b64aa54488695ce37e8, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -765,7 +765,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -17.5, y: 25.060059}
+  m_AnchoredPosition: {x: -22.09, y: 25.060059}
   m_SizeDelta: {x: 32, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8768233578955998329
@@ -840,8 +840,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -176, y: -33}
-  m_SizeDelta: {x: 275.1765, y: 26.5143}
+  m_AnchoredPosition: {x: -171.79, y: -33}
+  m_SizeDelta: {x: 215.59, y: 26.5143}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8556958972992415723
 CanvasRenderer:
@@ -873,8 +873,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: How to Jump?
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
-  m_sharedMaterial: {fileID: 7415666180722647667, guid: f5918869ce57ddf48a492f3d3100e3d6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
+  m_sharedMaterial: {fileID: 3472538388880362801, guid: 8c565ff81c114f14fa6f6e6cf67c4476, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -909,7 +909,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 2
-  m_wordSpacing: 3
+  m_wordSpacing: -34.6
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0

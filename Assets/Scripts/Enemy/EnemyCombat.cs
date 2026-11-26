@@ -37,6 +37,13 @@ public class EnemyCombat : CharacterCombat
     // Set by BossPhases while the game runs
     public float attackSpeedMultiplier = 1f;
 
+    [Header("Grabs")]
+    [Tooltip("How far outside the grab hitbox the player can be and still get caught")]
+    [SerializeField] float grabReach = 0.4f;
+    [Tooltip("Where a grabbed player is held (the middle of their body goes here). Put it under the grabbing hand so they get carried. Leave empty to hold them where they were caught")]
+    [SerializeField] Transform grabPoint;
+
+    PlayerController grabbedPlayer;
     float damageMultiplier = 1f; // from the attack being played
     List<Hitbox> hitboxes;
     List<Hitbox> chosenHitboxes = new List<Hitbox>();
@@ -124,5 +131,50 @@ public class EnemyCombat : CharacterCombat
     void AnnounceAttack()
     {
         OnAnyEnemyAttack?.Invoke(this);
+    }
+
+    // Grabs
+
+    // Animation event: grabs the player if they're touching the hitbox with this part name (empty means any).
+    // They can't move until ReleaseGrab, or until this attack ends or gets cancelled. Shields don't stop grabs, dodging does.
+    public void StartGrab(string part)
+    {
+        if (Interrupted || Target == null)
+            return;
+
+        PlayerController player = Target.GetComponentInParent<PlayerController>();
+        if (player == null || !CanDamage(Target.GetComponentInParent<CharacterStats>()))
+            return;
+
+        Bounds body = player.GetComponent<Collider>().bounds;
+
+        foreach (Hitbox hitbox in GetHitboxes(part))
+        {
+            // A little bigger than the hitbox, so a grab doesn't miss by a hair
+            Bounds reach = hitbox.GetComponent<Collider>().bounds;
+            reach.Expand(grabReach * 2f);
+
+            if (reach.Intersects(body))
+            {
+                grabbedPlayer = player;
+                player.GetGrabbed(this, grabPoint);
+                return;
+            }
+        }
+    }
+
+    // Animation event: lets go of the player
+    public void ReleaseGrab()
+    {
+        if (grabbedPlayer != null)
+            grabbedPlayer.Release(this);
+
+        grabbedPlayer = null;
+    }
+
+    // Never keep hold of the player once the attack is over or got cancelled (stun, stagger, death)
+    protected override void OnAttackFinished()
+    {
+        ReleaseGrab();
     }
 }

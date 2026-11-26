@@ -119,7 +119,14 @@ public class CharacterCombat : MonoBehaviour
         canCombo = false;
         queued = false;
         CloseAllHitboxes();
+        OnAttackFinished();
     }
+
+    // The attack ended, got cancelled, or the character was switched off (enemies let go of grabs here)
+    protected virtual void OnAttackFinished() { }
+
+    // True after an attack got cancelled, until the next attack starts
+    protected bool Interrupted => interrupted;
 
     // Called by AttackStateBehaviour
     public void AttackStateEntered()
