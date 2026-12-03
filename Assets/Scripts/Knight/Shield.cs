@@ -5,6 +5,7 @@ using UnityEngine;
 public class Shield : MonoBehaviour
 {
     KnightCombat knight;
+    public string blockHitAnim;
 
     public CharacterStats Owner { get; private set; }
 
@@ -17,5 +18,6 @@ public class Shield : MonoBehaviour
     public void Block(CharacterCombat attacker)
     {
         knight.Blocked(attacker);
+        knight.animator.Play(blockHitAnim);
     }
 }

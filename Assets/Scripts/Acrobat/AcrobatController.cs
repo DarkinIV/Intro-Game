@@ -155,6 +155,12 @@ public class AcrobatController : PlayerController
         EndExternalControl();
     }
 
+    // Dying or resting mid zip or slam
+    protected override void OnRespawn()
+    {
+        EndWhipMove();
+    }
+
     protected override void OnPerfectDodge(CharacterCombat attacker)
     {
         // Dodges done by the ultimate itself don't charge it

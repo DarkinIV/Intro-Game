@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Fired by ranged weapons and ranged enemies. Flies straight, or turns towards the target if it's homing.
 [RequireComponent(typeof(Collider))]
-public class Projectile : MonoBehaviour
+public class Projectile : MonoBehaviour, IResettable
 {
     CharacterCombat owner;
     Transform target;
@@ -21,6 +21,18 @@ public class Projectile : MonoBehaviour
     void Awake()
     {
         GetComponent<Collider>().isTrigger = true;
+        WorldReset.Add(this);
+    }
+
+    void OnDestroy()
+    {
+        WorldReset.Remove(this);
+    }
+
+    // Anything still flying when the player rests or dies just disappears
+    public void ResetState()
+    {
+        Destroy(gameObject);
     }
 
     public void Launch(CharacterCombat shooter, Transform lockTarget, float flySpeed, float lifetime, bool homesIn, float homingTurnSpeed)

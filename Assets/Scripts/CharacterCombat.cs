@@ -1,5 +1,4 @@
 // AI use: Claude added target checks, ability and area damage, and simplified the rest.
-// Owner: (add name)
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -20,7 +19,7 @@ public class CharacterCombat : MonoBehaviour
     public Transform Target;
 
     protected CharacterStats stats;
-    protected Animator animator;
+    public Animator animator;
 
     int activeAttackStates; // can be 2 for a moment while blending into the next combo hit
     float pendingUntil; // attack pressed but the animator hasn't started it yet
@@ -167,11 +166,10 @@ public class CharacterCombat : MonoBehaviour
     public void ContinueCombo()
     {
         canCombo = false;
-        committed = false;
 
         if (!queued || interrupted || !CanQueueCombo || !CanAttack())
         {
-            EndAttack();
+            queued = false;
             return;
         }
 
@@ -184,6 +182,7 @@ public class CharacterCombat : MonoBehaviour
     // No next hit was queued, so the attack is over
     public virtual void EndAttack()
     {
+        committed = false;
         recovered = true;
         ResetAttackFlags();
         animator.ResetTrigger(AttackTrigger);
@@ -209,9 +208,6 @@ public class CharacterCombat : MonoBehaviour
 
     public void CloseHitbox(string part)
     {
-        if (committed)
-            recovered = true;
-
         foreach (Hitbox hitbox in GetHitboxes(part))
             hitbox.StopSwing();
     }

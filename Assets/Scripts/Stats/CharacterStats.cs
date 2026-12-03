@@ -44,9 +44,17 @@ public class CharacterStats : MonoBehaviour
     [Tooltip("How long a stagger lasts")]
     public float staggerTime = 0.6f;
 
+    [Header("Hit Reaction")]
+    [Tooltip("A single hit that takes at least this much of max poise makes it flinch, even if poise doesn't break. 0 means every hit, 1 means only staggers")]
+    [Range(0f, 1f)] public float hitReactionThreshold = 0.5f;
+    [Tooltip("How long a flinch lasts")]
+    public float hitTime = 0.5f;
+
     public bool IsDead { get; private set; }
     public bool IsInvulnerable => Time.time < invulnerableUntil;
-    public bool IsStaggered => Time.time < staggeredUntil;
+    public bool IsStaggered => Time.time < staggeredUntil;   // poise broke, the big reaction
+    public bool IsFlinching => Time.time < hitUntil;         // the short hit reaction
+    public bool IsReeling => IsStaggered || IsFlinching;     // either one, can't act until it's over
 
     // Full again once it hasn't been hit for poiseResetTime
     public int CurrentPoise => Time.time - lastPoiseHitTime >= poiseResetTime ? maxPoise.Value : poise;
@@ -57,6 +65,7 @@ public class CharacterStats : MonoBehaviour
     int poise;
     float lastPoiseHitTime = -999f;
     float staggeredUntil;
+    float hitUntil;
     float poiseLockedUntil;
 
     public event System.Action<int, int> OnHealthChanged;
@@ -65,7 +74,8 @@ public class CharacterStats : MonoBehaviour
     public event System.Action<int> OnStaminaDamaged;
     public event System.Action<int, DamageType> OnDamageTaken;
     public event System.Action OnHealthReachedZero;
-
+    
+    public event System.Action OnHit;
     public event System.Action OnStaggered;
 
     // An attack hit us while we were invulnerable (used for perfect dodges)
@@ -138,8 +148,26 @@ public class CharacterStats : MonoBehaviour
         poise = CurrentPoise - amount;
         lastPoiseHitTime = Time.time;
 
+        // Poise ran out, so it's a full stagger
         if (poise <= 0)
+        {
             Stagger();
+            return;
+        }
+
+        // A big hit that didn't break poise still makes it flinch
+        if (amount >= maxPoise.Value * hitReactionThreshold)
+            Hit();
+    }
+
+    // A flinch
+    public void Hit()
+    {
+        if (IsDead || IsStaggered)
+            return;
+
+        hitUntil = Time.time + hitTime;
+        OnHit?.Invoke();
     }
 
     // Staggers straight away (poise ran out, or the player got dropped by a grab)
@@ -157,6 +185,23 @@ public class CharacterStats : MonoBehaviour
     public void LockPoise(float seconds)
     {
         poiseLockedUntil = Mathf.Max(poiseLockedUntil, Time.time + seconds);
+    }
+
+    // Back to full with nothing going on, for when the world resets (the player rests or dies)
+    public virtual void ResetStats()
+    {
+        IsDead = false;
+        currentHealth = maxHealth.Value;
+        currentStamina = maxStamina.Value;
+        poise = maxPoise.Value;
+        lastPoiseHitTime = -999f;
+        staggeredUntil = 0f;
+        hitUntil = 0f;
+        poiseLockedUntil = 0f;
+        invulnerableUntil = 0f;
+
+        OnHealthChanged?.Invoke(currentHealth, maxHealth.Value);
+        OnStaminaChanged?.Invoke(currentStamina, maxStamina.Value);
     }
 
     public void Heal(int amount)

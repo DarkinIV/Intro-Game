@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Unkillable
   m_EditorClassIdentifier: Assembly-CSharp::UnkillableData
   abilityName: Unkillable
-  icon: {fileID: 21300000, guid: 18e814e5172ef4f7c94dcade1d2cdc72, type: 3}
+  icon: {fileID: 21300000, guid: 1700b77ce2aa41fb8a5ae7048328f8fc, type: 3}
   cooldown: 0
   description: Defy death
   damageRequiredForFullCharge: 500

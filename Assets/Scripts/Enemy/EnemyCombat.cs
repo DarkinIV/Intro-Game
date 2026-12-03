@@ -68,6 +68,9 @@ public class EnemyCombat : CharacterCombat
     // Picks the animation for this attack (AttackID) and starts it
     public void StartAttack(EnemyAttack attack)
     {
+        if (IsAttacking)
+            return;
+
         damageMultiplier = attack.damageMultiplier;
         animator.SetFloat(AttackIDParam, attack.animationID);
         animator.SetFloat(AttackSpeedParam, attack.animationSpeed * attackSpeedMultiplier);

@@ -9,7 +9,6 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyController))]
 public class EnemyAmbush : MonoBehaviour
 {
-    [Tooltip("A trigger collider it springs on when the player walks in. Can be a child or any object in the level, any size or shape")]
     [SerializeField] Collider triggerArea;
 
     [Header("Animations")]
@@ -33,9 +32,25 @@ public class EnemyAmbush : MonoBehaviour
 
         // Switching the brain off also stops its health bar being made until it springs
         controller.enabled = false;
+
+        // Subscribed here, not in OnEnable, because a dead enemy is switched off when the reset happens
+        controller.OnReset += Hide;
     }
 
     void Start()
+    {
+        PlayHiddenAnimation();
+    }
+
+    // Goes back into hiding when the player rests or dies
+    void Hide()
+    {
+        hidden = true;
+        controller.enabled = false;
+        PlayHiddenAnimation();
+    }
+
+    void PlayHiddenAnimation()
     {
         Animator animator = GetComponent<Animator>();
         if (animator.HasState(0, Animator.StringToHash(hiddenState)))

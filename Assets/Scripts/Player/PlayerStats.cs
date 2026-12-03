@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// The stats shown in the level up menu
+public enum LevelStat { Vitality, Energy, Strength, Magic, AttackSpeed, Pace }
+
 // The player's stats. On top of CharacterStats this has levels, karma, potions,
 // stamina regen and the abilities from the chosen character.
 public class PlayerStats : CharacterStats
@@ -12,6 +15,8 @@ public class PlayerStats : CharacterStats
 
     [Header("Level Progression")]
     [SerializeField] int startingLevel = 1;
+    [SerializeField] int levelUpCost = 100;          // karma for the first level up
+    [SerializeField] float levelCostGrowth = 1.1f;   // each level costs this much more than the last (1.1 = 10% more)
 
     [Header("Rogue Settings")]
     [SerializeField] int levelsLostOnDeath = 1;
@@ -76,9 +81,14 @@ public class PlayerStats : CharacterStats
             selectedCharacter = RunSelection.SelectedCharacter;
 
         ApplyCharacterRanks();
+
+        // Put back the levels we had before the scene reloaded
+        CurrentLevel = Mathf.Max(startingLevel, RunState.level);
+        for (int i = startingLevel; i < CurrentLevel; i++)
+            AddLevelStats();
+
         base.Awake();
 
-        CurrentLevel = startingLevel;
         CurrentHealthPotions = startingHealthPotions;
         Karma = RunState.karma;   // kept when the scene reloads after dying or resting
 
@@ -153,6 +163,17 @@ public class PlayerStats : CharacterStats
         OnPotionsChanged?.Invoke(CurrentHealthPotions, maxHealthPotions);
     }
 
+    // Resting or respawning also refills the potions and clears insanity. The ultimate keeps its charge.
+    public override void ResetStats()
+    {
+        base.ResetStats();
+
+        StaminaRegenPaused = false;
+        CurrentHealthPotions = startingHealthPotions;
+        OnPotionsChanged?.Invoke(CurrentHealthPotions, maxHealthPotions);
+        SetInsanity(0f);
+    }
+
     public void AddUltimateCharge(int damageDealt)
     {
         if (Ultimate != null && damageDealt > 0)
@@ -184,21 +205,35 @@ public class PlayerStats : CharacterStats
         return true;
     }
 
-    // Levels
+    // Levels. Like Nightreign, a level up raises every stat at once,
+    // by the amounts from the character's ranks.
 
-    void LevelUp()
+    // Every level costs a bit more than the last one
+    public int LevelUpCost => Mathf.RoundToInt(levelUpCost * Mathf.Pow(levelCostGrowth, CurrentLevel - startingLevel));
+    public bool CanLevelUp => !IsDead && Karma >= LevelUpCost;
+
+    // Pays karma for a level at an altar
+    public bool TryLevelUp()
+    {
+        if (!CanLevelUp)
+            return false;
+
+        Karma -= LevelUpCost;
+        OnKarmaChanged?.Invoke(Karma);
+
+        LevelUp();
+        return true;
+    }
+
+    // Free level up, used when we pick our lost karma back up
+    public void LevelUp()
     {
         CurrentLevel++;
 
         int oldMaxHealth = maxHealth.Value;
         int oldMaxStamina = maxStamina.Value;
 
-        maxHealth.baseValue += selectedCharacter.Vitality.LevelVitality();
-        maxStamina.baseValue += selectedCharacter.Energy.LevelEnergy();
-        strength.baseValue += selectedCharacter.Strength.LevelStrength();
-        magic.baseValue += selectedCharacter.Magic.LevelMagic();
-        attackRate += selectedCharacter.AttackSpeed.LevelAttackSpeed();
-        moveSpeedBase += selectedCharacter.Pace.LevelPace();
+        AddLevelStats();
 
         // Fill up the extra health and stamina we just got
         Heal(maxHealth.Value - oldMaxHealth);
@@ -227,13 +262,54 @@ public class PlayerStats : CharacterStats
         OnLevelChanged?.Invoke(CurrentLevel);
     }
 
+    void AddLevelStats()
+    {
+        maxHealth.baseValue += selectedCharacter.Vitality.LevelVitality();
+        maxStamina.baseValue += selectedCharacter.Energy.LevelEnergy();
+        strength.baseValue += selectedCharacter.Strength.LevelStrength();
+        magic.baseValue += selectedCharacter.Magic.LevelMagic();
+        attackRate += selectedCharacter.AttackSpeed.LevelAttackSpeed();
+        moveSpeedBase += selectedCharacter.Pace.LevelPace();
+    }
+
+    // For the level up menu
+    public float GetStatValue(LevelStat stat)
+    {
+        switch (stat)
+        {
+            case LevelStat.Vitality: return maxHealth.Value;
+            case LevelStat.Energy: return maxStamina.Value;
+            case LevelStat.Strength: return strength.Value;
+            case LevelStat.Magic: return magic.Value;
+            case LevelStat.AttackSpeed: return GetAttackSpeed();
+            default: return GetMoveSpeed();
+        }
+    }
+
+    // Like Nightreign: some of our karma is left where we died, and we lose a level with it.
+    // Picking it up gives both back. Dying again before that loses the old karma for good,
+    // but no more levels, so you can only ever be levelsLostOnDeath below where you were.
     public void ApplyDeathPenalty()
     {
-        for (int i = 0; i < levelsLostOnDeath; i++)
-            LevelDown();
+        int levelBefore = CurrentLevel;
 
-        // Lose some of the karma we were carrying
-        Karma -= Mathf.RoundToInt(Karma * karmaLostOnDeath);
+        if (RunState.canLoseLevel)
+        {
+            for (int i = 0; i < levelsLostOnDeath; i++)
+                LevelDown();
+        }
+
+        int levelsDropped = levelBefore - CurrentLevel;
+        int karmaDropped = Mathf.RoundToInt(Karma * karmaLostOnDeath);
+
+        RunState.hasLostKarma = true;
+        RunState.lostKarma = karmaDropped;
+        RunState.lostKarmaLevels = levelsDropped;
+
+        if (levelsDropped > 0)
+            RunState.canLoseLevel = false;
+
+        Karma -= karmaDropped;
         OnKarmaChanged?.Invoke(Karma);
     }
 

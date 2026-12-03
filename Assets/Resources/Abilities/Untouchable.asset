@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Untouchable
   m_EditorClassIdentifier: 
   abilityName: Untouchable
-  icon: {fileID: 21300000, guid: a68305e4067e0614e957d9914b16654a, type: 3}
+  icon: {fileID: 21300000, guid: 29771b0a40934d65bd47e93224e39822, type: 3}
   cooldown: 0
   description: For a few seconds every enemy attack is dodged automatically.
   damageRequiredForFullCharge: 300

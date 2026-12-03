@@ -116,7 +116,6 @@ public class KnightCombat : PlayerCombat, IDamageInterceptor
             Destroy(Instantiate(parryParticles, shieldCollider.transform.position, Quaternion.identity), 2f);
     }
 
-    // The first hit after a parry does bonus damage
     void Riposte(CharacterStats victim)
     {
         if (!RiposteReady || victim.IsDead)

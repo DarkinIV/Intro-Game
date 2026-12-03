@@ -213,6 +213,7 @@ MonoBehaviour:
     damageMultiplier: 1
     animationSpeed: 1
   recoveryTime: 0.8
+  moveState: Idles
   repickTime: 0.5
   repickDistance: 2
   spotAnimation: 

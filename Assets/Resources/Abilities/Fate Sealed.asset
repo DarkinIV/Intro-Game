@@ -11,9 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b288e4d9d0564cf39ca9e819b4fc3cf5, type: 3}
   m_Name: Fate Sealed
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   abilityName: Fate Sealed
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5b9a7b4596c2421690de1f8763fe4d71, type: 3}
   cooldown: 0
   description: Mark every enemy in view. For a few seconds every hit on them crits.
   damageRequiredForFullCharge: 300

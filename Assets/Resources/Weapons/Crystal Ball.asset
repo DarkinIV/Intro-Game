@@ -24,7 +24,7 @@ MonoBehaviour:
   attackStaminaCost: 22
   attackRateModifier: 0
   bonusDamage: 2
-  attackMoveMultiplier: 0.5
+  attackMoveMultiplier: 0
   projectilePrefab: {fileID: 7638945631581436254, guid: 3a84fd2a827d3aa44a265f0cb7e76dd6, type: 3}
   projectileMode: 1
   projectileSpeed: 7

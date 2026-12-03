@@ -316,11 +316,13 @@ public class UIManager : MonoBehaviour
 
     // Death and resting
 
-    public void ShowDeathScreen() => StartCoroutine(FadeIn(deathScreen));
-    public void ShowRestScreen() => StartCoroutine(FadeIn(restScreen));
+    public void ShowDeathScreen() => StartCoroutine(Fade(deathScreen, 0f, 1f));
+    public void HideDeathScreen() => StartCoroutine(Fade(deathScreen, 1f, 0f));
+    public void ShowRestScreen() => StartCoroutine(Fade(restScreen, 0f, 1f));
+    public void HideRestScreen() => StartCoroutine(Fade(restScreen, 1f, 0f));
 
-    // Fades a screen in over everything. It never fades back out, because the scene reloads right after.
-    IEnumerator FadeIn(CanvasGroup screen)
+    // Fades one of the black screens in or out
+    IEnumerator Fade(CanvasGroup screen, float from, float to)
     {
         if (screen == null)
             yield break;
@@ -329,11 +331,14 @@ public class UIManager : MonoBehaviour
 
         for (float elapsed = 0f; elapsed < screenFadeTime; elapsed += Time.unscaledDeltaTime)
         {
-            screen.alpha = elapsed / screenFadeTime;
+            screen.alpha = Mathf.Lerp(from, to, elapsed / screenFadeTime);
             yield return null;
         }
 
-        screen.alpha = 1f;
+        screen.alpha = to;
+
+        if (to == 0f)
+            screen.gameObject.SetActive(false);
     }
 
     // Karma

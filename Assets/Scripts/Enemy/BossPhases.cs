@@ -8,8 +8,9 @@ using UnityEngine;
 // The first phase starts when the boss first sees the player, so its animation is the boss's intro.
 // It also shows the boss health bar at the bottom of the screen while the fight is on.
 // Remember to tick Is Boss and untick Waits For Turn on the EnemyController.
+// If the player rests or dies while it's still alive, the whole fight starts over. A defeated boss stays dead.
 [RequireComponent(typeof(EnemyController))]
-public class BossPhases : MonoBehaviour
+public class BossPhases : MonoBehaviour, IResettable
 {
     [System.Serializable]
     public class Phase
@@ -47,12 +48,20 @@ public class BossPhases : MonoBehaviour
 
     int currentPhase = -1; // -1 until the fight starts
     float speedBonus;
+    float startAttackSpeed;
 
     void Awake()
     {
         controller = GetComponent<EnemyController>();
         stats = GetComponent<CharacterStats>();
         combat = GetComponent<EnemyCombat>();
+        startAttackSpeed = combat.attackSpeedMultiplier;
+        WorldReset.Add(this);
+    }
+
+    void OnDestroy()
+    {
+        WorldReset.Remove(this);
     }
 
     void OnEnable()
@@ -158,6 +167,19 @@ public class BossPhases : MonoBehaviour
             healed = shouldHaveHealed;
             yield return null;
         }
+    }
+
+    // The player rested or died. EnemyController puts the boss itself back, this undoes the phases.
+    public void ResetState()
+    {
+        if (stats.IsDead)
+            return;
+
+        EndFight();
+        currentPhase = -1;
+        stats.RemovePacePercent(speedBonus);
+        speedBonus = 0f;
+        combat.attackSpeedMultiplier = startAttackSpeed;
     }
 
     void SetHazards(Phase phase, bool on)

@@ -34,13 +34,16 @@ public class DamageNumberManager : MonoBehaviour
         cam = Camera.main;
     }
 
-    public void ShowDamage(int damageAmount, DamageType damageType, Vector3 worldPosition)
+    // Bigger hits get bigger numbers
+    public float GetScale(int damageAmount)
+    {
+        float amount = Mathf.Clamp01(damageAmount / (float)damageForMaximumSize);
+        return Mathf.Lerp(minimumScale, maximumScale, Mathf.Pow(amount, sizeCurvePower));
+    }
+
+    public DamageNumber ShowDamage(int damageAmount, DamageType damageType, Vector3 worldPosition)
     {
         Color colour = damageType == DamageType.Magic ? magicColour : physicalColour;
-
-        // Bigger hits get bigger numbers
-        float amount = Mathf.Clamp01(damageAmount / (float)damageForMaximumSize);
-        float scale = Mathf.Lerp(minimumScale, maximumScale, Mathf.Pow(amount, sizeCurvePower));
 
         // Move it around a little so numbers from fast hits don't stack on top of each other
         Vector3 position = worldPosition;
@@ -49,6 +52,7 @@ public class DamageNumberManager : MonoBehaviour
 
         DamageNumber number = Instantiate(damageNumberPrefab, transform);
         number.transform.position = position;
-        number.Initialise(damageAmount, colour, scale, cam);
+        number.Initialise(damageAmount, colour, GetScale(damageAmount), cam);
+        return number;
     }
 }

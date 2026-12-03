@@ -224,11 +224,6 @@ MonoBehaviour:
   repickDistance: 2
   spotAnimation: 
   spotAnimationTime: 1.5
-  waitsForTurn: 1
-  turnRequestDistance: 6
-  circleDistance: 3.5
-  turnCooldown: 1.5
-  circleBetweenAttacks: {x: 0, y: 0}
   isHeavy: 0
   isBoss: 0
   uiAnchor: {fileID: 4918551068491890}
@@ -259,7 +254,9 @@ MonoBehaviour:
   maxPoise:
     baseValue: 25
   poiseResetTime: 2
-  staggerTime: 0.7
+  staggerTime: 1.1
+  hitReactionThreshold: 0.5
+  hitTime: 0.5
 --- !u!114 &4429123142792742399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -288,6 +285,7 @@ MonoBehaviour:
   damageNumberAnchor: {fileID: 4381560702787898}
   fallbackOffset: {x: 0, y: 1.6, z: 0}
   showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!95 &8815612672564103637
 Animator:
   serializedVersion: 7
@@ -323,6 +321,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Target: {fileID: 0}
+  animator: {fileID: 0}
   lockOnTransform: {fileID: 9125710862102728242}
   damageType: 0
   projectile:
@@ -330,7 +329,7 @@ MonoBehaviour:
     muzzle: {fileID: 7732357841051926225}
     speed: 8
     lifetime: 8
-    homing: 0
+    homing: 1
     turnSpeed: 180
   attackSpeedMultiplier: 1
   grabReach: 0.4

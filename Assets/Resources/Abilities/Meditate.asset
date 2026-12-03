@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Meditate
   m_EditorClassIdentifier: 
   abilityName: Meditate
-  icon: {fileID: 21300000, guid: 754664017eab3df49956e0ce7ce9bd6a, type: 3}
+  icon: {fileID: 21300000, guid: 43847fcbc3704c2d9a54b2472b9b3c65, type: 3}
   cooldown: 10
   description: Hold to stop and meditate, refilling mana
   channelTime: 4

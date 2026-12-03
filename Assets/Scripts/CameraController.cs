@@ -50,6 +50,7 @@ public class CameraController : MonoBehaviour
     float currentPitch;
     float currentDistance;
     Vector3 currentPivot;
+    bool menuOpen;
 
     // An object we've faded, with its original colours so we can put them back
     class FadedObject
@@ -78,6 +79,10 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
+        // the mouse free for menus
+        if (menuOpen)
+            return;
+
         // Escape frees the mouse, clicking locks it again
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -281,6 +286,21 @@ public class CameraController : MonoBehaviour
     void OnDisable()
     {
         RestoreAll();
+    }
+
+    public void SetMenuOpen(bool open)
+    {
+        menuOpen = open;
+
+        if (open)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            LockCursor();
+        }
     }
 
     void LockCursor()

@@ -76,6 +76,15 @@ public class FortuneTellerController : PlayerController
         meditatingSince = -1f;
     }
 
+    // Dying or resting ends the Fool's curse, Crystal Sight and meditating
+    protected override void OnRespawn()
+    {
+        EndCurse();
+        SetSight(false);
+        IsMeditating = false;
+        meditatingSince = -1f;
+    }
+
     protected override void Update()
     {
         base.Update();

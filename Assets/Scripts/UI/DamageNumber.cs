@@ -35,11 +35,14 @@ public class DamageNumber : MonoBehaviour
     Color baseColour;
     float age;
 
+    public int Total { get; private set; }
+
     public void Initialise(int damageAmount, Color colour, float scale, Camera targetCamera)
     {
         cam = targetCamera;
         size = scale;
         baseColour = colour;
+        Total = damageAmount;
 
         damageText.text = damageAmount.ToString();
         damageText.color = colour;
@@ -49,6 +52,15 @@ public class DamageNumber : MonoBehaviour
         startPosition = transform.position;
         sideways = cam.transform.right * Random.Range(-horizontalDrift, horizontalDrift);
         transform.localScale = Vector3.one * size * startingScale;
+    }
+
+    // Another hit landed right after this one, so add it on and pop the number again
+    public void AddDamage(int damageAmount, float scale)
+    {
+        Total += damageAmount;
+        damageText.text = Total.ToString();
+        size = scale;
+        age = 0f;
     }
 
     void Update()

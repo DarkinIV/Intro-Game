@@ -16,11 +16,12 @@ public class PlayerController : MonoBehaviour
     static readonly int HorizontalParam = Animator.StringToHash("Horizontal");
     static readonly int VerticalParam = Animator.StringToHash("Vertical");
     static readonly int GroundedParam = Animator.StringToHash("isGrounded");
+    static readonly int GrabbedParam = Animator.StringToHash("isGrabbed");
     static readonly int JumpTrigger = Animator.StringToHash("Jump");
     static readonly int DashTrigger = Animator.StringToHash("Dash");
     static readonly int DrinkTrigger = Animator.StringToHash("Drink");
+    static readonly int HitTrigger = Animator.StringToHash("Hit");
     static readonly int StaggerTrigger = Animator.StringToHash("Stagger");
-    static readonly int GrabbedTrigger = Animator.StringToHash("Grabbed");
     #endregion
 
     // Reused by the ground, wall and ceiling checks so they don't make new arrays every frame
@@ -134,7 +135,8 @@ public class PlayerController : MonoBehaviour
     public bool IsWallRunning { get; private set; }
     public bool IsWallClimbing { get; private set; }
     public bool IsGrabbed => grabbedBy != null && Time.time < grabbedUntil;
-    public bool Helpless => stats.IsStaggered || IsGrabbed;
+    public bool IsResting { get; private set; }   // kneeling at an altar, Player.cs turns it on and off
+    public bool Helpless => stats.IsReeling || IsGrabbed || IsResting;
 
     // Doing something that stops attacking, drinking, interacting and blocking
     public bool IsBusy => ExternalControl || IsDashing || IsSliding || IsWallRunning || IsWallClimbing || Helpless;
@@ -171,12 +173,14 @@ public class PlayerController : MonoBehaviour
     protected virtual void OnEnable()
     {
         stats.OnHitAvoided += HandleHitAvoided;
+        stats.OnHit += Hit;
         stats.OnStaggered += Stagger;
     }
 
     protected virtual void OnDisable()
     {
         stats.OnHitAvoided -= HandleHitAvoided;
+        stats.OnHit -= Hit;
         stats.OnStaggered -= Stagger;
 
         StopMovementActions();
@@ -192,7 +196,7 @@ public class PlayerController : MonoBehaviour
         UpdateGrounded();
         UpdateLockOn();
 
-        // Staggered or grabbed: ignore all input until it's over
+        // Flinching, staggered, grabbed or resting: ignore all input until it's over
         if (Helpless)
         {
             moveDirection = Vector3.zero;
@@ -427,6 +431,15 @@ public class PlayerController : MonoBehaviour
         }
 
         return false;
+    }
+
+    // While resting we stand still and ignore all input, the same as being staggered
+    public void SetResting(bool resting)
+    {
+        if (resting)
+            StopMovementActions();
+
+        IsResting = resting;
     }
 
     // Ends a dash, slide or wall run/climb (before a new dash, a stagger, a grab or an ability that moves us)
@@ -802,6 +815,13 @@ public class PlayerController : MonoBehaviour
 
     // STAGGER/GRAB
 
+    // A big hit that didn't break our poise
+    void Hit()
+    {
+        InterruptActions();
+        animator.SetTrigger(HitTrigger);
+    }
+
     // Hits wore our poise down to nothing (CharacterStats works that out), or a grab dropped us
     void Stagger()
     {
@@ -810,7 +830,6 @@ public class PlayerController : MonoBehaviour
     }
 
     // Called by EnemyCombat.StartGrab. We're held until it lets go (ReleaseGrab, or its attack ends).
-    // With a hold point we get carried around with it, otherwise we stay where we were caught.
     public void GetGrabbed(CharacterCombat grabber, Transform holdPoint)
     {
         grabbedBy = grabber;
@@ -820,7 +839,7 @@ public class PlayerController : MonoBehaviour
 
         InterruptActions();
         FaceGrabber();
-        animator.SetTrigger(GrabbedTrigger);
+        animator.SetBool(GrabbedParam, true);
     }
 
     // Being dropped knocks us off balance, so it plays the stagger
@@ -832,6 +851,7 @@ public class PlayerController : MonoBehaviour
         bool wasHeld = IsGrabbed; // false if the 6 second safety limit already let us go
         grabbedBy = null;
         grabPoint = null;
+        animator.SetBool(GrabbedParam, false);
 
         if (wasHeld)
             stats.Stagger();
@@ -867,6 +887,26 @@ public class PlayerController : MonoBehaviour
         combat.CancelAttack();
         StopMovementActions();
         isSprinting = false;
+    }
+
+    // Called by Player when we rest or die. Stops everything we were in the middle of and puts us at the spot.
+    public void Respawn(Vector3 position, Quaternion rotation)
+    {
+        InterruptActions();
+        ExternalControl = false;
+        verticalVelocity = 0f;
+        SetLockTarget(null);
+
+        grabbedBy = null;
+        grabPoint = null;
+        animator.SetBool(GrabbedParam, false);
+
+        OnRespawn();
+
+        // The CharacterController has to be off to move it straight to a spot
+        controller.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        controller.enabled = true;
     }
 
     // For abilities that move the player themselves (like the Acrobat's zip and slam)
@@ -967,6 +1007,9 @@ public class PlayerController : MonoBehaviour
     }
 
     protected virtual void OnDashStarted() { }
+
+    // For anything the character's own controller needs to stop when we respawn
+    protected virtual void OnRespawn() { }
 
     protected virtual void OnPerfectDodge(CharacterCombat attacker) { }
 

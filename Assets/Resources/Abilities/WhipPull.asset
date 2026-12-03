@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WhipPull
   m_EditorClassIdentifier: 
   abilityName: Whip Pull
-  icon: {fileID: 21300000, guid: 6c16e1ddc97bef541a7856dbeda08ce8, type: 3}
+  icon: {fileID: 21300000, guid: 5e778433b6f04dad8c0e2025a2ba1fd6, type: 3}
   cooldown: 6
   description: Lash an enemy and yank it in, or pull yourself to a heavy one
   range: 10

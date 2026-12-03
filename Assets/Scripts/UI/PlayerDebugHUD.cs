@@ -29,6 +29,7 @@ public class PlayerDebugHUD : MonoBehaviour
 
         text += "\nPoise " + stats.CurrentPoise + "/" + stats.maxPoise.Value;
         if (stats.IsStaggered) text += "\nSTAGGERED";
+        else if (stats.IsFlinching) text += "\nHIT";
         if (stats.IsInvulnerable) text += "\nI-FRAMES";
         if (player.IsDashing) text += "\nDashing";
         if (player.IsSliding) text += "\nSliding";

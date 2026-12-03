@@ -69,7 +69,9 @@ public class HealthUI : WorldUI
         SetWidth(healthSlider, Mathf.Clamp01(currentHealth / (float)maxHealth));
 
         lastHealthChangeTime = Time.time;
-        graphic.SetActive(true);
+
+        // Only shows up when it's hurt, so an enemy coming back at full health after a reset doesn't flash its bar
+        graphic.SetActive(currentHealth < maxHealth);
     }
 
     void SetWidth(RectTransform slider, float amount)

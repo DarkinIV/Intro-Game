@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class DamageZone : MonoBehaviour
+public class DamageZone : MonoBehaviour, IResettable
 {
     [SerializeField] int damage = 5;
     [SerializeField] float damageInterval = 0.5f;
@@ -16,6 +16,16 @@ public class DamageZone : MonoBehaviour
     int triggerCount = 0; 
     
     PlayerStats playerStats;
+
+    void Awake()
+    {
+        WorldReset.Add(this);
+    }
+
+    void OnDestroy()
+    {
+        WorldReset.Remove(this);
+    }
 
     void OnTriggerEnter(Collider other)
     {
@@ -48,6 +58,16 @@ public class DamageZone : MonoBehaviour
             playerStats.TakeDamage(damage);
             nextDamageTime = Time.time + damageInterval;
         }
+    }
+
+    // The player gets moved to the altar when they rest or die, and that doesn't count as leaving the zone
+    public void ResetState()
+    {
+        if (playerStats != null && slowPlayer)
+            playerStats.AddPacePercent(slowAmount);
+
+        playerStats = null;
+        triggerCount = 0;
     }
 
     void OnTriggerExit(Collider other)

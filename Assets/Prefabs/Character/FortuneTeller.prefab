@@ -96,7 +96,7 @@ CharacterController:
   m_Height: 2
   m_Radius: 0.42
   m_SlopeLimit: 55
-  m_StepOffset: 0.2
+  m_StepOffset: 0.4
   m_SkinWidth: 0.0001
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 1, z: 0}
@@ -175,12 +175,16 @@ MonoBehaviour:
   turnSpeed: 20
   maxPoise:
     baseValue: 25
-  poiseResetTime: 3
-  staggerTime: 0.5
+  poiseResetTime: 5
+  staggerTime: 1.1
+  hitReactionThreshold: 0.33
+  hitTime: 0.5
   maxHealthPotions: 3
   startingHealthPotions: 3
   potionHealAmount: 40
   startingLevel: 1
+  levelUpCost: 100
+  levelCostGrowth: 1.1
   levelsLostOnDeath: 1
   karmaLostOnDeath: 0.5
   staminaRegenDelay: 0.8
@@ -203,8 +207,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerStats: {fileID: 114536092619247222}
+  lostKarmaPrefab: {fileID: 0}
   deathTime: 3
+  kneelTime: 1.5
   restTime: 1.5
+  standUpTime: 2
 --- !u!95 &-4381301120131222030
 Animator:
   serializedVersion: 7
@@ -218,7 +225,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 75b1f2fd921da3d42a79550f32162b50, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
-  m_ApplyRootMotion: 0
+  m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -234,7 +241,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1378388896379010}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ecc2b6b17c771ee4099acd3ef24a0fdb, type: 3}
   m_Name: 
@@ -242,6 +249,7 @@ MonoBehaviour:
   damageNumberAnchor: {fileID: 0}
   fallbackOffset: {x: 0, y: 1.4, z: 0}
   showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!114 &6681088528997004813
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -313,6 +321,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Target: {fileID: 0}
+  animator: {fileID: 0}
   fatedKillMana: 30
   fateMarkParticles: {fileID: 4736529215302348539, guid: 79858272b2674ca181f2c59b90572ae7, type: 3}
   towerParticles: {fileID: 3625255250713768271, guid: 2c95d772db764b01a49353f5592d48c2, type: 3}

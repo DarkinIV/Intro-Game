@@ -188,6 +188,7 @@ MonoBehaviour:
     weight: 1
     trackTime: 0.5
     damageMultiplier: 1
+    animationSpeed: 1
   - name: Combo B
     animationID: 1
     minRange: 0
@@ -197,6 +198,7 @@ MonoBehaviour:
     weight: 1
     trackTime: 0.5
     damageMultiplier: 1
+    animationSpeed: 1
   - name: Quick combo
     animationID: 2
     minRange: 0
@@ -206,6 +208,7 @@ MonoBehaviour:
     weight: 1
     trackTime: 0.4
     damageMultiplier: 1
+    animationSpeed: 1
   - name: Quick slash
     animationID: 3
     minRange: 0
@@ -215,6 +218,7 @@ MonoBehaviour:
     weight: 2
     trackTime: 0.3
     damageMultiplier: 0.8
+    animationSpeed: 1
   - name: Slash
     animationID: 4
     minRange: 0
@@ -224,6 +228,7 @@ MonoBehaviour:
     weight: 1.5
     trackTime: 0.4
     damageMultiplier: 1
+    animationSpeed: 1
   - name: Slash 2
     animationID: 5
     minRange: 0
@@ -233,6 +238,7 @@ MonoBehaviour:
     weight: 1.5
     trackTime: 0.4
     damageMultiplier: 1
+    animationSpeed: 1
   - name: Heavy slash
     animationID: 6
     minRange: 0.5
@@ -242,6 +248,7 @@ MonoBehaviour:
     weight: 1
     trackTime: 0.6
     damageMultiplier: 1.5
+    animationSpeed: 1
   - name: Overhead
     animationID: 7
     minRange: 0.5
@@ -251,11 +258,12 @@ MonoBehaviour:
     weight: 1
     trackTime: 0.6
     damageMultiplier: 1.5
+    animationSpeed: 1
   recoveryTime: 0.8
-  waitsForTurn: 1
-  turnRequestDistance: 6
-  circleDistance: 3.5
-  turnCooldown: 1.5
+  repickTime: 0.5
+  repickDistance: 2
+  spotAnimation: 
+  spotAnimationTime: 1.5
   isHeavy: 0
   isBoss: 0
   uiAnchor: {fileID: 4918551068491890}
@@ -286,7 +294,9 @@ MonoBehaviour:
   maxPoise:
     baseValue: 30
   poiseResetTime: 2
-  staggerTime: 0.7
+  staggerTime: 1.7
+  hitReactionThreshold: 0.5
+  hitTime: 0.5
 --- !u!114 &4429123142792742399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -315,6 +325,7 @@ MonoBehaviour:
   damageNumberAnchor: {fileID: 4381560702787898}
   fallbackOffset: {x: 0, y: 1.6, z: 0}
   showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!95 &8815612672564103637
 Animator:
   serializedVersion: 7
@@ -350,24 +361,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Target: {fileID: 0}
+  animator: {fileID: 0}
   lockOnTransform: {fileID: 9125710862102728242}
   damageType: 0
-  projectilePrefab: {fileID: 0}
-  muzzle: {fileID: 0}
-  projectileSpeed: 12
-  projectileLifetime: 4
-  homing: 0
-  projectileTurnSpeed: 180
-  currentAttack:
-    name: Attack
-    animationID: 0
-    minRange: 0
-    maxRange: 2
-    maxAngle: 30
-    cooldown: 2
-    weight: 1
-    trackTime: 0.4
-    damageMultiplier: 1
+  projectile:
+    prefab: {fileID: 0}
+    muzzle: {fileID: 0}
+    speed: 12
+    lifetime: 4
+    homing: 0
+    turnSpeed: 180
+  attackSpeedMultiplier: 1
+  grabReach: 0.4
+  grabPoint: {fileID: 0}
 --- !u!1 &1284413539319810716
 GameObject:
   m_ObjectHideFlags: 0

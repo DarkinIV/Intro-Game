@@ -15,14 +15,12 @@ MonoBehaviour:
   name: Cube Sword
   icon: {fileID: 0}
   description: Cube Sword
-  category: 0
   showInInventory: 1
   isStackable: 0
   maxStack: 1
   equipSlot: 0
   weaponPrefab: {fileID: 3969241039888509039, guid: 43e8d5baea0763140964e3e7cf729796, type: 3}
   attackKind: 0
-  comboLength: 3
   attackStaminaCost: 17
   attackRateModifier: 0
   bonusDamage: 0
@@ -34,5 +32,3 @@ MonoBehaviour:
   projectileTurnSpeed: 360
   maxStaminaModifier: 0
   moveSpeedModifier: 0
-  weaponType: 0
-  attackRadiusOverride: 0

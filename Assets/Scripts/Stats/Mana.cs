@@ -66,6 +66,12 @@ public class Mana : MonoBehaviour
         Add(Max * percent);
     }
 
+    // Resting or respawning fills it back up
+    public void Refill()
+    {
+        Set(Max);
+    }
+
     void Set(float value)
     {
         lastMax = Max;

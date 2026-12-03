@@ -5,6 +5,7 @@ public class PlayerSpawner : MonoBehaviour
     [SerializeField] private Transform spawnPoint;
     public CharacterData selectedCharacter;
     public CameraController cameraController;
+    [SerializeField] LostKarma lostKarmaPrefab;   // what the player leaves behind when they die
 
     // Awake so the player exists before anything's Start looks for it (UIManager, enemies)
     void Awake()
@@ -23,17 +24,8 @@ public class PlayerSpawner : MonoBehaviour
             return;
         }
 
-        Vector3 position = spawnPoint.position;
-        Quaternion rotation = spawnPoint.rotation;
-
-        // Wake up where we last rested, if that was in this scene
-        if (RunState.hasCheckpoint && RunState.checkpointScene == gameObject.scene.name)
-        {
-            position = RunState.checkpointPosition;
-            rotation = RunState.checkpointRotation;
-        }
-
-        GameObject player = Instantiate(selectedCharacter.playerPrefab, position, rotation);
+        GameObject player = Instantiate(selectedCharacter.playerPrefab, spawnPoint.position, spawnPoint.rotation);
+        player.GetComponent<Player>().lostKarmaPrefab = lostKarmaPrefab;
 
         if (cameraController != null)
         {

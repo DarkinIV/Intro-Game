@@ -316,7 +316,9 @@ MonoBehaviour:
   maxPoise:
     baseValue: 450
   poiseResetTime: 4
-  staggerTime: 1
+  staggerTime: 1.3
+  hitReactionThreshold: 0.5
+  hitTime: 0.5
 --- !u!114 &7141396502947030682
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -383,13 +385,10 @@ MonoBehaviour:
     damageMultiplier: 1.2
     animationSpeed: 1
   recoveryTime: 1.2
+  repickTime: 0.5
+  repickDistance: 2
   spotAnimation: 
   spotAnimationTime: 1.5
-  waitsForTurn: 0
-  turnRequestDistance: 6
-  circleDistance: 8
-  turnCooldown: 1.5
-  circleBetweenAttacks: {x: 0, y: 0}
   isHeavy: 1
   isBoss: 1
   uiAnchor: {fileID: 2479915373563491687}
@@ -408,6 +407,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Target: {fileID: 0}
+  animator: {fileID: 0}
   lockOnTransform: {fileID: 5208158599273781409}
   damageType: 0
   projectile:
@@ -417,6 +417,9 @@ MonoBehaviour:
     lifetime: 4
     homing: 0
     turnSpeed: 180
+  attackSpeedMultiplier: 1
+  grabReach: 0.4
+  grabPoint: {fileID: 0}
 --- !u!114 &3112278489258024718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -445,6 +448,7 @@ MonoBehaviour:
   damageNumberAnchor: {fileID: 5208158599273781409}
   fallbackOffset: {x: 0, y: 6, z: 0}
   showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!114 &5136222967111405655
 MonoBehaviour:
   m_ObjectHideFlags: 0
