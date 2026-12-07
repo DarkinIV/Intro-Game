@@ -1,5 +1,72 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &585491715004568576
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6878343703453003906}
+  - component: {fileID: 3987970458282321151}
+  - component: {fileID: 6192376630114721763}
+  m_Layer: 0
+  m_Name: Hitbox Land
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6878343703453003906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 585491715004568576}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 390166021002807299}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &3987970458282321151
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 585491715004568576}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 3
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6192376630114721763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 585491715004568576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbd4a76a76430d74692caa417c898cd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  partName: Land
 --- !u!1 &1985003705171071004
 GameObject:
   m_ObjectHideFlags: 0
@@ -52,7 +119,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1
+  m_Radius: 1.5
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &8492528728437038899
 MonoBehaviour:
@@ -151,7 +218,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1
+  m_Radius: 1.5
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &8435751481149220730
 MonoBehaviour:
@@ -436,7 +503,7 @@ GameObject:
   - component: {fileID: 152585089053669114}
   - component: {fileID: 2419395660692129736}
   m_Layer: 0
-  m_Name: Hitbox LeftFist
+  m_Name: Hitbox Horns
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -476,7 +543,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1.5
+  m_Radius: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &2419395660692129736
 MonoBehaviour:
@@ -657,6 +724,7 @@ Transform:
   m_Children:
   - {fileID: 201333595639159644}
   - {fileID: 2251175721205015}
+  - {fileID: 6878343703453003906}
   - {fileID: 8275268700521910103}
   - {fileID: 7144577403930375990}
   m_Father: {fileID: 0}
@@ -768,19 +836,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth:
-    baseValue: 240
+    baseValue: 540
   maxStamina:
     baseValue: 50
   strength:
-    baseValue: 24
+    baseValue: 30
   magic:
     baseValue: 0
-  moveSpeedBase: 1.8
+  moveSpeedBase: 3
   turnSpeed: 3.5
   maxPoise:
     baseValue: 140
   poiseResetTime: 3
   staggerTime: 1
+  hitReactionThreshold: 0.5
+  hitTime: 0.5
 --- !u!114 &356471755736476762
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -806,7 +876,7 @@ MonoBehaviour:
   allyAlertRadius: 10
   walkMultiplier: 0.78
   attacks:
-  - name: Hammer Fist
+  - name: Horns
     animationID: 0
     minRange: 0
     maxRange: 3.2
@@ -814,9 +884,12 @@ MonoBehaviour:
     cooldown: 3
     weight: 2
     trackTime: 0.45
-    damageMultiplier: 1
-    animationSpeed: 0.55
-  - name: Backhand
+    damageMultiplier: 1.2
+    animationSpeed: 0.7
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
+  - name: RightHand
     animationID: 1
     minRange: 0
     maxRange: 3
@@ -825,7 +898,23 @@ MonoBehaviour:
     weight: 1.5
     trackTime: 0.35
     damageMultiplier: 0.9
-    animationSpeed: 0.6
+    animationSpeed: 0.7
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
+  - name: Double Fist
+    animationID: 2
+    minRange: 1
+    maxRange: 5
+    maxAngle: 60
+    cooldown: 7
+    weight: 1
+    trackTime: 0.5
+    damageMultiplier: 1.5
+    animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Ground Pound
     animationID: 3
     minRange: 0
@@ -835,15 +924,15 @@ MonoBehaviour:
     weight: 1
     trackTime: 0.5
     damageMultiplier: 1.6
-    animationSpeed: 0.5
+    animationSpeed: 0.6
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   recoveryTime: 1.6
+  repickTime: 0.5
+  repickDistance: 2
   spotAnimation: Roar
   spotAnimationTime: 1.2
-  waitsForTurn: 0
-  turnRequestDistance: 8
-  circleDistance: 5
-  turnCooldown: 2
-  circleBetweenAttacks: {x: 0, y: 0}
   isHeavy: 1
   isBoss: 0
   uiAnchor: {fileID: 7144577403930375990}
@@ -862,6 +951,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Target: {fileID: 0}
+  animator: {fileID: 0}
   lockOnTransform: {fileID: 8275268700521910103}
   damageType: 0
   projectile:
@@ -871,6 +961,9 @@ MonoBehaviour:
     lifetime: 4
     homing: 0
     turnSpeed: 180
+  attackSpeedMultiplier: 1
+  grabReach: 0.4
+  grabPoint: {fileID: 0}
 --- !u!114 &6425844985447225637
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -899,6 +992,7 @@ MonoBehaviour:
   damageNumberAnchor: {fileID: 8275268700521910103}
   fallbackOffset: {x: 0, y: 2.6, z: 0}
   showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!1 &6407314786393799753
 GameObject:
   m_ObjectHideFlags: 0

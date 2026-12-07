@@ -285,7 +285,7 @@ public class PlayerController : MonoBehaviour
     // Can't start another drink until this one has finished
     void TryDrinkPotion()
     {
-        if (Time.time < nextDrinkTime || !stats.CanDrinkPotion)
+        if (Time.time < nextDrinkTime || !stats.CanDrinkPotion || combat.IsAttacking)
             return;
 
         nextDrinkTime = Time.time + drinkTime;
@@ -803,6 +803,25 @@ public class PlayerController : MonoBehaviour
     {
         wallKickVelocity = velocity;
         wallKickUntil = Time.time + 0.25f;
+    }
+
+    // AI helped logic:
+    // slide off enemies instead of standing on it or climbing it
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        // Only enemies have a Rigidbody, so this skips the ground and walls without looking anything up
+        if (hit.normal.y < 0.3f || hit.collider.attachedRigidbody == null)
+            return;
+
+        if (hit.collider.GetComponentInParent<CharacterStats>() == null || hit.transform.IsChildOf(transform))
+            return;
+
+        Vector3 away = transform.position - hit.collider.bounds.center;
+        away.y = 0f;
+        if (away.sqrMagnitude < 0.01f)
+            away = -transform.forward;
+
+        KickOffWall(away.normalized * 4f);
     }
 
     void EndWall()

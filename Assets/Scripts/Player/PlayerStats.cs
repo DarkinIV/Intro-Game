@@ -16,7 +16,7 @@ public class PlayerStats : CharacterStats
     [Header("Level Progression")]
     [SerializeField] int startingLevel = 1;
     [SerializeField] int levelUpCost = 100;          // karma for the first level up
-    [SerializeField] float levelCostGrowth = 1.1f;   // each level costs this much more than the last (1.1 = 10% more)
+    [SerializeField] float levelCostGrowth = 1.1f;   // each level costs this much more than the last
 
     [Header("Rogue Settings")]
     [SerializeField] int levelsLostOnDeath = 1;

@@ -8,6 +8,7 @@ public class AcrobatCombat : PlayerCombat
     [Header("Plunge Slam")]
     [SerializeField] float slamDamageMultiplier = 2.5f;   // damage = strength * this
     [SerializeField] float slamRadius = 3.5f;
+    [SerializeField] int slamPoiseDamage = 25;            // how hard it knocks the enemies it lands on
     [SerializeField] float slamStaminaMultiplier = 2f;    // costs this many normal attacks worth of stamina
 
     // Pulls the locked on enemy, or the closest one in front of us. Returns false if nothing was hit.
@@ -43,7 +44,8 @@ public class AcrobatCombat : PlayerCombat
 
     public void SlamImpact(Vector3 landingPoint)
     {
-        DealAreaDamage(landingPoint, slamRadius, Mathf.RoundToInt(playerStats.strength.Value * slamDamageMultiplier));
+        int damage = Mathf.RoundToInt(playerStats.strength.Value * slamDamageMultiplier);
+        DealAreaDamage(landingPoint, slamRadius, damage, DamageType.Physical, slamPoiseDamage);
     }
 
     CharacterStats FindPullTarget(float range, Transform lockTarget)

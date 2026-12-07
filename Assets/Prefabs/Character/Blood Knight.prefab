@@ -204,12 +204,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6288374849397819317}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 429057897009501007}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1233452014313629091}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
       insertIndex: -1
@@ -219,6 +213,9 @@ PrefabInstance:
       addedObject: {fileID: 6937812040698167296}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 429057897009501007}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 4820793170074821917}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
       insertIndex: -1
@@ -226,6 +223,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1776972077537842694}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6288374849397819317}
   m_SourcePrefab: {fileID: 100100000, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
 --- !u!4 &2193018297627992071 stripped
 Transform:
@@ -237,35 +237,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}
   m_PrefabInstance: {fileID: 7973729283299995046}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6288374849397819317
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7091209365024461047}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ecc2b6b17c771ee4099acd3ef24a0fdb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  damageNumberAnchor: {fileID: 3094183629859352690}
-  fallbackOffset: {x: 0, y: 2.3, z: 0}
-  showDamageNumbers: 1
-  combineTime: 0.1
---- !u!114 &429057897009501007
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7091209365024461047}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6958774627e372d40a7f82b9d63e7ecf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  karmaReward: 1500
 --- !u!114 &1233452014313629091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -279,14 +250,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentState: 0
-  detectionRadius: 15
+  detectionRadius: 20
   viewAngle: 130
-  hearingRadius: 4
-  eyeHeight: 3.1
+  hearingRadius: 7
+  eyeHeight: 3
   sightBlockers:
     serializedVersion: 2
     m_Bits: 4294967295
-  loseTargetRadius: 25
+  loseTargetRadius: 45
   forgetTime: 8
   allyAlertRadius: 0
   walkMultiplier: 0.45
@@ -298,9 +269,12 @@ MonoBehaviour:
     maxAngle: 35
     cooldown: 3
     weight: 2
-    trackTime: 0.4
+    trackTime: 1
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Backhand Chop
     animationID: 1
     minRange: 0
@@ -308,9 +282,12 @@ MonoBehaviour:
     maxAngle: 35
     cooldown: 3.5
     weight: 2
-    trackTime: 0.4
+    trackTime: 1
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Rising Hack
     animationID: 2
     minRange: 0
@@ -318,9 +295,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 4
     weight: 1.5
-    trackTime: 0.35
+    trackTime: 0.7
     damageMultiplier: 1.1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Executioner's Drop
     animationID: 3
     minRange: 0
@@ -328,9 +308,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 8
     weight: 1
-    trackTime: 0.6
+    trackTime: 1.25
     damageMultiplier: 1.6
     animationSpeed: 0.9
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Quick Hew
     animationID: 4
     minRange: 0
@@ -338,9 +321,12 @@ MonoBehaviour:
     maxAngle: 40
     cooldown: 2.5
     weight: 2
-    trackTime: 0.3
-    damageMultiplier: 0.8
-    animationSpeed: 1.1
+    trackTime: 1
+    damageMultiplier: 2
+    animationSpeed: 0.9
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Bloodletter
     animationID: 5
     minRange: 0
@@ -348,10 +334,13 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 6
     weight: 1.2
-    trackTime: 0.5
+    trackTime: 0.9
     damageMultiplier: 1.3
     animationSpeed: 1
-  recoveryTime: 1.4
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
+  recoveryTime: 1
   repickTime: 0.5
   repickDistance: 2
   spotAnimation: 
@@ -404,7 +393,7 @@ MonoBehaviour:
   maxStamina:
     baseValue: 20
   strength:
-    baseValue: 22
+    baseValue: 28
   magic:
     baseValue: 0
   moveSpeedBase: 3.4
@@ -412,9 +401,22 @@ MonoBehaviour:
   maxPoise:
     baseValue: 220
   poiseResetTime: 3
-  staggerTime: 1.1
+  staggerTime: 1.75
   hitReactionThreshold: 0.5
   hitTime: 0.5
+--- !u!114 &429057897009501007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7091209365024461047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6958774627e372d40a7f82b9d63e7ecf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  karmaReward: 1500
 --- !u!136 &4820793170074821917
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -487,6 +489,22 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &6288374849397819317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7091209365024461047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc2b6b17c771ee4099acd3ef24a0fdb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damageNumberAnchor: {fileID: 3094183629859352690}
+  fallbackOffset: {x: 0, y: 2.3, z: 0}
+  showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!4 &7183772789094777123 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 943930470505475205, guid: 17e89133b56a45d42aced497e3059b2e, type: 3}

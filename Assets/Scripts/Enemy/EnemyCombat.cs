@@ -44,6 +44,7 @@ public class EnemyCombat : CharacterCombat
     [SerializeField] Transform grabPoint;
 
     PlayerController grabbedPlayer;
+    public bool IsGrabbing => grabbedPlayer != null;
     float damageMultiplier = 1f; // from the attack being played
     List<Hitbox> hitboxes;
     List<Hitbox> chosenHitboxes = new List<Hitbox>();
@@ -72,8 +73,11 @@ public class EnemyCombat : CharacterCombat
             return;
 
         damageMultiplier = attack.damageMultiplier;
+        stats.HyperArmour = attack.hyperArmour;
         animator.SetFloat(AttackIDParam, attack.animationID);
-        animator.SetFloat(AttackSpeedParam, attack.animationSpeed * attackSpeedMultiplier);
+        // A bit faster or slower each time, so every swing isn't the same rhythm
+        float variation = Random.Range(1f - attack.speedVariation, 1f + attack.speedVariation);
+        animator.SetFloat(AttackSpeedParam, attack.animationSpeed * variation * attackSpeedMultiplier);
         TryAttack();
     }
 
@@ -179,5 +183,6 @@ public class EnemyCombat : CharacterCombat
     protected override void OnAttackFinished()
     {
         ReleaseGrab();
+        stats.HyperArmour = 0f;
     }
 }

@@ -192,6 +192,9 @@ MonoBehaviour:
     trackTime: 0.5
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Grab
     animationID: 1
     minRange: 0
@@ -202,6 +205,9 @@ MonoBehaviour:
     trackTime: 0.5
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Ranged
     animationID: 2
     minRange: 4
@@ -212,17 +218,27 @@ MonoBehaviour:
     trackTime: 0.4
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
+  - name: Thumbs Up
+    animationID: 3
+    minRange: 10.5
+    maxRange: 14
+    maxAngle: 60
+    cooldown: 4
+    weight: 0.6
+    trackTime: 0.4
+    damageMultiplier: 1
+    animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   recoveryTime: 0.8
-  moveState: Idles
   repickTime: 0.5
   repickDistance: 2
   spotAnimation: 
   spotAnimationTime: 1.5
-  waitsForTurn: 0
-  turnRequestDistance: 6
-  circleDistance: 3.5
-  turnCooldown: 1.5
-  circleBetweenAttacks: {x: 0, y: 0}
   isHeavy: 1
   isBoss: 0
   uiAnchor: {fileID: 4918551068491890}
@@ -241,11 +257,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth:
-    baseValue: 80
+    baseValue: 110
   maxStamina:
     baseValue: 15
   strength:
-    baseValue: 10
+    baseValue: 20
   magic:
     baseValue: 15
   moveSpeedBase: 0
@@ -254,6 +270,8 @@ MonoBehaviour:
     baseValue: 25
   poiseResetTime: 2
   staggerTime: 0.7
+  hitReactionThreshold: 0.5
+  hitTime: 0.5
 --- !u!114 &4429123142792742399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -282,6 +300,7 @@ MonoBehaviour:
   damageNumberAnchor: {fileID: 4381560702787898}
   fallbackOffset: {x: 0, y: 1.6, z: 0}
   showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!95 &8815612672564103637
 Animator:
   serializedVersion: 7
@@ -317,6 +336,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Target: {fileID: 0}
+  animator: {fileID: 0}
   lockOnTransform: {fileID: 9125710862102728242}
   damageType: 1
   projectile:
@@ -1627,7 +1647,7 @@ Transform:
   - {fileID: 9174442079445796257}
   - {fileID: 8881791625267301340}
   m_Father: {fileID: 4226448918716116}
-  m_LocalEulerAnglesHint: {x: -75.3731, y: -1.5909347e-14, z: 1.5909347e-14}
+  m_LocalEulerAnglesHint: {x: -75.3731, y: -1.4718424e-14, z: 1.4718424e-14}
 --- !u!1 &3650139942686978004
 GameObject:
   m_ObjectHideFlags: 0
@@ -2519,7 +2539,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 1
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.24, z: 0}
 --- !u!114 &5829707118533963876
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2662,6 +2682,59 @@ Transform:
   - {fileID: 5462224226460478192}
   m_Father: {fileID: 973512566308015092}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8522158762593046672
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2962813572730185610}
+  - component: {fileID: 4539491717010148788}
+  m_Layer: 0
+  m_Name: Ambush Trigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2962813572730185610
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8522158762593046672}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4226448918716116}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &4539491717010148788
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8522158762593046672}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 3
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1 &8673035085542212378
 GameObject:
   m_ObjectHideFlags: 0
@@ -2876,7 +2949,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 1
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.24, z: 0}
 --- !u!114 &1951954079304418977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3064,56 +3137,3 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.00003442075, y: 0.004941539, z: 0.0021180487}
     m_Extent: {x: 0.005446745, y: 0.006965521, z: 0.003905998}
   m_DirtyAABB: 0
---- !u!1 &8522158762593046672
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2962813572730185610}
-  - component: {fileID: 4539491717010148788}
-  m_Layer: 0
-  m_Name: Ambush Trigger
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2962813572730185610
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8522158762593046672}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4226448918716116}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!135 &4539491717010148788
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8522158762593046672}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 3
-  m_Center: {x: 0, y: 1, z: 0}

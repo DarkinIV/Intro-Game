@@ -87,7 +87,7 @@ AnimatorState:
   m_Motion: {fileID: -4733700269822067383}
   m_Tag: 
   m_SpeedParameter: AttackSpeed
-  m_MirrorParameter: 
+  m_MirrorParameter: isStunned
   m_CycleOffsetParameter: 
   m_TimeParameter: 
 --- !u!206 &-8146974343086385576
@@ -189,7 +189,7 @@ BlendTree:
   m_Name: Blend Tree
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 7400000, guid: 5c55b244da371644b99a9cafa073212f, type: 2}
+    m_Motion: {fileID: 7400000, guid: 17e4c69d5bb7a814ebcf0c0b587d8310, type: 2}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1

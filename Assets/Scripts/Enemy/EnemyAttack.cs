@@ -29,6 +29,13 @@ public class EnemyAttack
     public float damageMultiplier = 1f;
     [Tooltip("How fast the animation plays, 0.5 is half speed. Needs AttackSpeed as the attack state's speed multiplier")]
     public float animationSpeed = 1f;
+    [Tooltip("How much less poise damage it takes during this attack, so the player can't just hit it out of the swing. 1 means it can't be staggered out of it")]
+    [Range(0f, 1f)] public float hyperArmour = 0.5f;
+
+    [Header("Variety")]
+    [Range(0f, 1f)] public float followUpChance = 0.5f;
+    [Tooltip("Each swing plays this much faster or slower at random (0.15 is up to 15%), so the timing is harder to learn")]
+    [Range(0f, 0.5f)] public float speedVariation = 0.1f;
 
     [System.NonSerialized] public float readyTime;
 

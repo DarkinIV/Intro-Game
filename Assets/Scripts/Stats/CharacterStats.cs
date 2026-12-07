@@ -56,6 +56,10 @@ public class CharacterStats : MonoBehaviour
     public bool IsFlinching => Time.time < hitUntil;         // the short hit reaction
     public bool IsReeling => IsStaggered || IsFlinching;     // either one, can't act until it's over
 
+    // 0 to 1, how much poise damage is ignored right now. Enemies get it while they attack,
+    // so hitting them mid swing doesn't knock them out of it (1 means it can't be staggered at all)
+    public float HyperArmour { get; set; }
+
     // Full again once it hasn't been hit for poiseResetTime
     public int CurrentPoise => Time.time - lastPoiseHitTime >= poiseResetTime ? maxPoise.Value : poise;
 
@@ -109,10 +113,13 @@ public class CharacterStats : MonoBehaviour
         OnHitAvoided?.Invoke(attacker);
     }
 
-    public void TakeDamage(int amount, DamageType damageType = DamageType.Physical, CharacterCombat attacker = null)
+    // poiseDamage is how hard the hit knocks us. Leave it as -1 to use the damage (abilities, ripostes)
+    public void TakeDamage(int amount, DamageType damageType = DamageType.Physical, CharacterCombat attacker = null, int poiseDamage = -1)
     {
         if (IsDead || IsInvulnerable || amount <= 0)
             return;
+
+        int fullDamage = amount;
 
         // Things like the Knight's Unkillable get to change the damage first
         foreach (IDamageInterceptor interceptor in damageInterceptors)
@@ -134,9 +141,17 @@ public class CharacterStats : MonoBehaviour
             return;
         }
 
-        // Only hits from a character wear down poise, not things like lava
+        // Only hits from a character wear down poise, not things like lava.
+        // A blocked hit knocks us less, the same way it hurts less.
         if (attacker != null)
-            LosePoise(amount);
+        {
+            if (poiseDamage < 0)
+                poiseDamage = amount;
+            else
+                poiseDamage = poiseDamage * amount / fullDamage;
+
+            LosePoise(poiseDamage);
+        }
     }
 
     void LosePoise(int amount)
@@ -145,7 +160,7 @@ public class CharacterStats : MonoBehaviour
         if (maxPoise.Value <= 0 || IsStaggered || Time.time < poiseLockedUntil)
             return;
 
-        poise = CurrentPoise - amount;
+        poise = CurrentPoise - Mathf.RoundToInt(amount * (1f - HyperArmour));
         lastPoiseHitTime = Time.time;
 
         // Poise ran out, so it's a full stagger
@@ -155,8 +170,8 @@ public class CharacterStats : MonoBehaviour
             return;
         }
 
-        // A big hit that didn't break poise still makes it flinch
-        if (amount >= maxPoise.Value * hitReactionThreshold)
+        // A big hit that didn't break poise still makes it flinch, unless hyper armour keeps it going
+        if (HyperArmour <= 0f && amount >= maxPoise.Value * hitReactionThreshold)
             Hit();
     }
 

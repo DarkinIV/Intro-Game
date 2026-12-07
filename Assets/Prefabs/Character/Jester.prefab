@@ -120,9 +120,9 @@ MonoBehaviour:
   jumpBufferTime: 0.1
   airJumpStaminaCost: 15
   groundCheckDistance: 0.15
-  dashDistance: 4
-  dashDuration: 0.15
-  dashCooldown: 0.4
+  dashDistance: 3
+  dashDuration: 0.25
+  dashCooldown: 0.5
   dashStaminaCost: 20
   slideDuration: 0.6
   slideBoost: 1.15
@@ -175,16 +175,16 @@ MonoBehaviour:
     baseValue: 20
   poiseResetTime: 5
   staggerTime: 1.1
-  hitReactionThreshold: 0.33
+  hitReactionThreshold: 0.25
   hitTime: 0.5
-  maxHealthPotions: 3
+  maxHealthPotions: 15
   startingHealthPotions: 3
   potionHealAmount: 40
   startingLevel: 1
   levelUpCost: 100
-  levelCostGrowth: 1.1
+  levelCostGrowth: 1.6
   levelsLostOnDeath: 1
-  karmaLostOnDeath: 0.5
+  karmaLostOnDeath: 1
   staminaRegenDelay: 0.8
   staminaRegenPerSecond: 20
   attackInsanityIncreaseAmount: 1
@@ -248,6 +248,7 @@ MonoBehaviour:
   animator: {fileID: 0}
   slamDamageMultiplier: 2.5
   slamRadius: 3.5
+  slamPoiseDamage: 25
   slamStaminaMultiplier: 2
 --- !u!114 &-6324337633190070133
 MonoBehaviour:
@@ -2793,6 +2794,7 @@ Transform:
   - {fileID: 4489590926223159964}
   - {fileID: 8586763656169563037}
   - {fileID: 8782706278374640690}
+  - {fileID: 161021951067247157}
   m_Father: {fileID: 7232030897687543286}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6297005724994601127
@@ -3648,12 +3650,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9090977306869509279}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.90427756, y: 0.19346115, z: 0.3708007, w: 0.085800804}
-  m_LocalPosition: {x: 0.0215, y: 0.1242, z: 0.0168}
+  m_LocalRotation: {x: -0.0089262165, y: 0.1164707, z: 0.9915619, w: -0.056213517}
+  m_LocalPosition: {x: 0.0353, y: 0.1267, z: -0.0075}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 196422126931329855}
+  m_Father: {fileID: 8234005009781649038}
   m_LocalEulerAnglesHint: {x: -17.376, y: -138.095, z: -162.546}
 --- !u!1 &9182350142123370584
 GameObject:
@@ -4557,20 +4559,12 @@ PrefabInstance:
     m_RemovedComponents:
     - {fileID: 5866666021909216657, guid: e762e73ada3c228408d52df92436c803, type: 3}
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 2412161367050800168, guid: e762e73ada3c228408d52df92436c803, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 161021951067247157}
+    m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: -5491362415711248299, guid: e762e73ada3c228408d52df92436c803, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8316593822644302355}
   m_SourcePrefab: {fileID: 100100000, guid: e762e73ada3c228408d52df92436c803, type: 3}
---- !u!4 &196422126931329855 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2412161367050800168, guid: e762e73ada3c228408d52df92436c803, type: 3}
-  m_PrefabInstance: {fileID: 2576167948334862103}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1155914253465988930 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -5491362415711248299, guid: e762e73ada3c228408d52df92436c803, type: 3}

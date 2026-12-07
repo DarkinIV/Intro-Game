@@ -45,10 +45,9 @@ public static class StatRankExtensions
     };
     public static float StartPace(this StatRank r) => r switch
     {
-        StatRank.S => 7f,
-        StatRank.A => 6.5f,
-        StatRank.B => 6f,
-        StatRank.C => 5f,
+        StatRank.S => 5.5f,
+        StatRank.A => 5f,
+        StatRank.B => 4.5f,
         _         => 4f
     };
     #endregion
@@ -72,34 +71,28 @@ public static class StatRankExtensions
     };
     public static int LevelStrength(this StatRank r) => r switch
     {
-        StatRank.S => 5,
-        StatRank.A => 4,
-        StatRank.B => 3,
-        StatRank.C => 2,
-        _         => 1
+        StatRank.S => 3,
+        StatRank.A => 2,
+        StatRank.B => 1,
+        _         => 0
     };
     public static int LevelMagic(this StatRank r) => r switch
     {
-        StatRank.S => 4,
-        StatRank.A => 3,
+        StatRank.S => 3,
+        StatRank.A => 2,
         StatRank.B => 1,
-        StatRank.C => 0,
-        _         => 0
+        _ => 0
     };
     public static float LevelAttackSpeed(this StatRank r) => r switch
     {
         StatRank.S => 0.02f,
         StatRank.A => 0.01f,
-        StatRank.B => 0f,
-        StatRank.C => 0f,
         _         => 0f
     };
     public static float LevelPace(this StatRank r) => r switch
     {
-        StatRank.S => 0.2f,
-        StatRank.A => 0.1f,
-        StatRank.B => 0f,
-        StatRank.C => 0,
+        StatRank.S => 0.1f,
+        StatRank.A => 0.05f,
         _         => 0
     };
     #endregion

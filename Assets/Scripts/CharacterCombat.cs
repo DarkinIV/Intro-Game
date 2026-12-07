@@ -23,7 +23,8 @@ public class CharacterCombat : MonoBehaviour
 
     int activeAttackStates; // can be 2 for a moment while blending into the next combo hit
     float pendingUntil; // attack pressed but the animator hasn't started it yet
-    bool canCombo;
+    bool canCombo; // pressing now queues the next hit
+    bool canContinue; // from ContinueCombo until the window closes, the next hit can start straight away
     bool queued;
     bool interrupted; // ignore events from an attack that got cancelled
     bool committed; // the hit has happened
@@ -85,9 +86,12 @@ public class CharacterCombat : MonoBehaviour
             return;
         }
 
-        // Pressing during the combo window queues the next hit
-        if (canCombo && CanQueueCombo)
+        // A press in the combo window is remembered and the next hit starts once ContinueCombo has happened
+        if ((canCombo || canContinue) && CanQueueCombo)
+        {
             queued = true;
+            TryContinue();
+        }
     }
 
     void StartAttack()
@@ -116,6 +120,7 @@ public class CharacterCombat : MonoBehaviour
     void ResetAttackFlags()
     {
         canCombo = false;
+        canContinue = false;
         queued = false;
         CloseAllHitboxes();
         OnAttackFinished();
@@ -134,6 +139,7 @@ public class CharacterCombat : MonoBehaviour
         pendingUntil = 0f;
         interrupted = false;
         canCombo = false;
+        canContinue = false;
         committed = false;
         recovered = false;
     }
@@ -161,19 +167,25 @@ public class CharacterCombat : MonoBehaviour
     public void CloseComboWindow()
     {
         canCombo = false;
+        canContinue = false;
+        queued = false;
     }
 
+    // From here until CloseComboWindow (or EndAttack) the next hit can start
     public void ContinueCombo()
     {
-        canCombo = false;
+        canContinue = !interrupted;
+        TryContinue();
+    }
 
-        if (!queued || interrupted || !CanQueueCombo || !CanAttack())
-        {
-            queued = false;
+    // Starts the next hit if attack was pressed and ContinueCombo has happened
+    void TryContinue()
+    {
+        if (!queued || !canContinue || !CanAttack())
             return;
-        }
 
         queued = false;
+        canContinue = false;   // only one next hit per window
         CloseAllHitboxes();
         animator.SetTrigger(AttackTrigger);
         OnAttack?.Invoke();
@@ -188,7 +200,7 @@ public class CharacterCombat : MonoBehaviour
         animator.ResetTrigger(AttackTrigger);
     }
 
-    // The event's text box is optional. Leave it empty to open every hitbox, or type a part
+    // Leave "part" empty to open every hitbox or type a part
     public void OpenHitbox(string part)
     {
         if (interrupted)
@@ -256,6 +268,7 @@ public class CharacterCombat : MonoBehaviour
     protected virtual bool CanAttack() => true;
     protected virtual bool ConsumeAttackCost() => true;
     protected virtual int GetAttackDamage() => stats.strength.Value;
+    protected virtual int GetPoiseDamage() => GetAttackDamage() + BonusDamage;   // the same as the damage unless changed
     protected virtual DamageType AttackDamageType => DamageType.Physical;
     protected virtual void OnSuccessfulHit(CharacterStats target, int damageDealt) { }
 
@@ -290,27 +303,29 @@ public class CharacterCombat : MonoBehaviour
             return;
 
         int damage = Mathf.RoundToInt((GetAttackDamage() + BonusDamage) * multiplier);
+        int poiseDamage = Mathf.RoundToInt(GetPoiseDamage() * multiplier);
 
         if (damage <= 0)
             return;
 
-        victim.TakeDamage(damage, AttackDamageType, this);
+        victim.TakeDamage(damage, AttackDamageType, this, poiseDamage);
 
         OnSuccessfulHit(victim, damage);
         OnHit?.Invoke(victim);
     }
 
     // Same as a weapon hit but doesn't call OnHit, so things like the riposte don't trigger off it
-    public void DealAbilityDamage(CharacterStats victim, int amount, DamageType damageType = DamageType.Physical)
+    // poiseDamage is how hard the ability knocks them. Leave it as -1 to use the damage (a riposte staggers hard)
+    public void DealAbilityDamage(CharacterStats victim, int damage, DamageType damageType = DamageType.Physical, int poiseDamage = -1)
     {
         if (!CanDamage(victim))
             return;
 
-        victim.TakeDamage(amount, damageType, this);
-        OnSuccessfulHit(victim, amount);
+        victim.TakeDamage(damage, damageType, this, poiseDamage);
+        OnSuccessfulHit(victim, damage);
     }
 
-    public void DealAreaDamage(Vector3 center, float radius, int amount, DamageType damageType = DamageType.Physical)
+    public void DealAreaDamage(Vector3 center, float radius, int damage, DamageType damageType = DamageType.Physical, int poiseDamage = -1)
     {
         // A character can have more than one collider so make sure we only hit them once
         HashSet<CharacterStats> alreadyHit = new HashSet<CharacterStats>();
@@ -320,7 +335,7 @@ public class CharacterCombat : MonoBehaviour
             CharacterStats victim = col.GetComponentInParent<CharacterStats>();
 
             if (victim != null && alreadyHit.Add(victim))
-                DealAbilityDamage(victim, amount, damageType);
+                DealAbilityDamage(victim, damage, damageType, poiseDamage);
         }
     }
 }

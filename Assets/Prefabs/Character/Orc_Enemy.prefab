@@ -167,14 +167,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentState: 0
-  detectionRadius: 10
+  detectionRadius: 18
   viewAngle: 120
-  hearingRadius: 3
+  hearingRadius: 7
   eyeHeight: 1.6
   sightBlockers:
     serializedVersion: 2
     m_Bits: 4294967295
-  loseTargetRadius: 13
+  loseTargetRadius: 22
   forgetTime: 5
   allyAlertRadius: 8
   walkMultiplier: 0.4
@@ -186,9 +186,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 6
     weight: 1
-    trackTime: 0.5
+    trackTime: 1.4
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Combo B
     animationID: 1
     minRange: 0
@@ -196,9 +199,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 6
     weight: 1
-    trackTime: 0.5
+    trackTime: 1.5
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Quick combo
     animationID: 2
     minRange: 0
@@ -206,9 +212,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 4
     weight: 1
-    trackTime: 0.4
-    damageMultiplier: 1
+    trackTime: 0.7
+    damageMultiplier: 0.65
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Quick slash
     animationID: 3
     minRange: 0
@@ -219,6 +228,9 @@ MonoBehaviour:
     trackTime: 0.3
     damageMultiplier: 0.8
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Slash
     animationID: 4
     minRange: 0
@@ -226,9 +238,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 2.5
     weight: 1.5
-    trackTime: 0.4
+    trackTime: 0.65
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Slash 2
     animationID: 5
     minRange: 0
@@ -236,9 +251,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 2.5
     weight: 1.5
-    trackTime: 0.4
+    trackTime: 0.6
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Heavy slash
     animationID: 6
     minRange: 0.5
@@ -246,9 +264,12 @@ MonoBehaviour:
     maxAngle: 25
     cooldown: 5
     weight: 1
-    trackTime: 0.6
+    trackTime: 0.75
     damageMultiplier: 1.5
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Overhead
     animationID: 7
     minRange: 0.5
@@ -259,6 +280,9 @@ MonoBehaviour:
     trackTime: 0.6
     damageMultiplier: 1.5
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   recoveryTime: 0.8
   repickTime: 0.5
   repickDistance: 2
@@ -282,11 +306,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth:
-    baseValue: 40
+    baseValue: 75
   maxStamina:
     baseValue: 15
   strength:
-    baseValue: 6
+    baseValue: 16
   magic:
     baseValue: 15
   moveSpeedBase: 5
@@ -596,7 +620,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.1, y: 0.15, z: 0.82}
+  m_Size: {x: 0.15, y: 0.25, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &266361916040135067
 MonoBehaviour:

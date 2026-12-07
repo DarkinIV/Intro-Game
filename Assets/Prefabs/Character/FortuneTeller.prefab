@@ -121,9 +121,9 @@ MonoBehaviour:
   jumpBufferTime: 0.1
   airJumpStaminaCost: 15
   groundCheckDistance: 0.15
-  dashDistance: 4
-  dashDuration: 0.15
-  dashCooldown: 0.4
+  dashDistance: 3
+  dashDuration: 0.25
+  dashCooldown: 0.5
   dashStaminaCost: 20
   slideDuration: 0.6
   slideBoost: 1.15
@@ -177,16 +177,16 @@ MonoBehaviour:
     baseValue: 25
   poiseResetTime: 5
   staggerTime: 1.1
-  hitReactionThreshold: 0.33
+  hitReactionThreshold: 0.25
   hitTime: 0.5
-  maxHealthPotions: 3
+  maxHealthPotions: 15
   startingHealthPotions: 3
   potionHealAmount: 40
   startingLevel: 1
   levelUpCost: 100
-  levelCostGrowth: 1.1
+  levelCostGrowth: 1.6
   levelsLostOnDeath: 1
-  karmaLostOnDeath: 0.5
+  karmaLostOnDeath: 1
   staminaRegenDelay: 0.8
   staminaRegenPerSecond: 20
   attackInsanityIncreaseAmount: 1
@@ -323,6 +323,7 @@ MonoBehaviour:
   Target: {fileID: 0}
   animator: {fileID: 0}
   fatedKillMana: 30
+  towerPoiseDamage: 20
   fateMarkParticles: {fileID: 4736529215302348539, guid: 79858272b2674ca181f2c59b90572ae7, type: 3}
   towerParticles: {fileID: 3625255250713768271, guid: 2c95d772db764b01a49353f5592d48c2, type: 3}
 --- !u!114 &5300000000000000003

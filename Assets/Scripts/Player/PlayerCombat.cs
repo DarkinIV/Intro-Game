@@ -34,6 +34,7 @@ public class PlayerCombat : CharacterCombat
     protected override bool IsArmed => weapons.CurrentWeapon != null;
     protected override float AttackMoveMultiplier => weapons.CurrentWeapon != null ? weapons.CurrentWeapon.attackMoveMultiplier : 1f;
     protected override int BonusDamage => weapons.CurrentWeapon != null ? weapons.CurrentWeapon.bonusDamage : 0;
+    protected override int GetPoiseDamage() => weapons.CurrentWeapon != null ? weapons.CurrentWeapon.poiseDamage : base.GetPoiseDamage();
 
     // The held weapon's hitbox (melee weapons only)
     protected override List<Hitbox> AllHitboxes

@@ -17,7 +17,7 @@ public class Player : MonoBehaviour
     [Header("Resting")]
     [SerializeField] float kneelTime = 1.5f;     // how long we kneel before the screen fades out
     [SerializeField] float restTime = 1.5f;      // how long the fade gets before the world resets
-    [SerializeField] float standUpTime = 1f;     // length of the stand up animation
+    [SerializeField] float standUpTime = 2f;     // length of the stand up animation
 
     Animator animator;
     PlayerController controller;
@@ -26,7 +26,7 @@ public class Player : MonoBehaviour
     bool canStandUp;
     LostKarma lostKarma;   // the karma lying where we last died
 
-    // Where we come back after dying: the last altar we rested at, or where we spawned
+    // the last altar we rested at or where we spawned
     Vector3 respawnPosition;
     Quaternion respawnRotation;
 
@@ -51,7 +51,7 @@ public class Player : MonoBehaviour
 
     void Update()
     {
-        // Esc gets us back up (the rest menu's Leave button does the same)
+        // Esc gets us back up
         if (canStandUp && Input.GetKeyDown(KeyCode.Escape))
             StandUp();
     }
@@ -76,7 +76,7 @@ public class Player : MonoBehaviour
         StartCoroutine(RespawnAfterDeath(transform.position));
     }
 
-    // We come back standing at the last altar we rested at, or where the level started
+    // We come back standing at the last altar we rested at
     IEnumerator RespawnAfterDeath(Vector3 deathPosition)
     {
         respawning = true;

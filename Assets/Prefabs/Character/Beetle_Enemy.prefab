@@ -167,9 +167,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentState: 0
-  detectionRadius: 15
-  viewAngle: 100
-  hearingRadius: 3
+  detectionRadius: 16
+  viewAngle: 130
+  hearingRadius: 7
   eyeHeight: 3
   sightBlockers:
     serializedVersion: 2
@@ -188,7 +188,10 @@ MonoBehaviour:
     weight: 1
     trackTime: 0.5
     damageMultiplier: 1
-    animationSpeed: 1.5
+    animationSpeed: 1.3
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Combo
     animationID: 1
     minRange: 0
@@ -198,7 +201,10 @@ MonoBehaviour:
     weight: 1
     trackTime: 1
     damageMultiplier: 1
-    animationSpeed: 1.7
+    animationSpeed: 1.75
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Grab Attack
     animationID: 2
     minRange: 0.4
@@ -209,6 +215,9 @@ MonoBehaviour:
     trackTime: 1.25
     damageMultiplier: 2
     animationSpeed: 1.2
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Spit
     animationID: 3
     minRange: 4
@@ -219,6 +228,22 @@ MonoBehaviour:
     trackTime: 1
     damageMultiplier: 1
     animationSpeed: 1.4
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
+  - name: Triple Spit
+    animationID: 4
+    minRange: 5
+    maxRange: 8
+    maxAngle: 35
+    cooldown: 4
+    weight: 1.25
+    trackTime: 2
+    damageMultiplier: 1
+    animationSpeed: 1.4
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   recoveryTime: 0.8
   repickTime: 0.5
   repickDistance: 2
@@ -242,11 +267,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth:
-    baseValue: 40
+    baseValue: 65
   maxStamina:
     baseValue: 15
   strength:
-    baseValue: 10
+    baseValue: 18
   magic:
     baseValue: 15
   moveSpeedBase: 5
@@ -386,10 +411,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.25
-  m_Height: 2.15
+  m_Radius: 0.35
+  m_Height: 2.35
   m_Direction: 0
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: -0.2, y: 0, z: 0}
 --- !u!114 &7139932330158848648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -625,7 +650,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
+  m_Radius: 0.65
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
@@ -694,7 +719,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
+  m_Radius: 0.65
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}

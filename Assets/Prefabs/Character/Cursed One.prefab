@@ -532,7 +532,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.0017
+  m_Radius: 0.003
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &469447131211863721
 MonoBehaviour:
@@ -890,11 +890,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth:
-    baseValue: 35
+    baseValue: 60
   maxStamina:
     baseValue: 10
   strength:
-    baseValue: 9
+    baseValue: 16
   magic:
     baseValue: 0
   moveSpeedBase: 2.2
@@ -903,6 +903,8 @@ MonoBehaviour:
     baseValue: 12
   poiseResetTime: 2
   staggerTime: 0.9
+  hitReactionThreshold: 0.5
+  hitTime: 0.5
 --- !u!114 &1825698283910764377
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -916,14 +918,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentState: 0
-  detectionRadius: 9
-  viewAngle: 100
-  hearingRadius: 2.5
+  detectionRadius: 15
+  viewAngle: 140
+  hearingRadius: 7
   eyeHeight: 1.6
   sightBlockers:
     serializedVersion: 2
     m_Bits: 4294967295
-  loseTargetRadius: 14
+  loseTargetRadius: 20
   forgetTime: 6
   allyAlertRadius: 10
   walkMultiplier: 0.64
@@ -935,9 +937,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 2.5
     weight: 2
-    trackTime: 0.3
+    trackTime: 0.8
     damageMultiplier: 1
     animationSpeed: 1.1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Swing Left
     animationID: 1
     minRange: 0
@@ -945,47 +950,56 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 2.5
     weight: 2
-    trackTime: 0.3
+    trackTime: 0.8
     damageMultiplier: 1
     animationSpeed: 1.1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Overhead Flail
-    animationID: 0
+    animationID: 3
     minRange: 0
     maxRange: 1.9
     maxAngle: 35
     cooldown: 3
     weight: 3
-    trackTime: 0.75
+    trackTime: 1.25
     damageMultiplier: 1.3
     animationSpeed: 0.75
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Jab
-    animationID: 3
+    animationID: 4
     minRange: 0
-    maxRange: 1.5
+    maxRange: 2
     maxAngle: 30
     cooldown: 2
     weight: 2
-    trackTime: 0.4
+    trackTime: 1.5
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Double Fist
-    animationID: 4
+    animationID: 5
     minRange: 0
     maxRange: 2
     maxAngle: 30
     cooldown: 10
     weight: 0.6
-    trackTime: 0.15
+    trackTime: 0.5
     damageMultiplier: 1.5
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   recoveryTime: 1.3
+  repickTime: 0.5
+  repickDistance: 2
   spotAnimation: 
   spotAnimationTime: 1.5
-  waitsForTurn: 1
-  turnRequestDistance: 5
-  circleDistance: 3
-  turnCooldown: 1
-  circleBetweenAttacks: {x: 0, y: 0}
   isHeavy: 0
   isBoss: 0
   uiAnchor: {fileID: 556412806407970758}
@@ -1004,6 +1018,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Target: {fileID: 0}
+  animator: {fileID: 0}
   lockOnTransform: {fileID: 4799134278468382612}
   damageType: 0
   projectile:
@@ -1013,6 +1028,9 @@ MonoBehaviour:
     lifetime: 4
     homing: 0
     turnSpeed: 180
+  attackSpeedMultiplier: 1
+  grabReach: 0.4
+  grabPoint: {fileID: 0}
 --- !u!114 &478694764802497918
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1041,6 +1059,7 @@ MonoBehaviour:
   damageNumberAnchor: {fileID: 4799134278468382612}
   fallbackOffset: {x: 0, y: 1.3, z: 0}
   showDamageNumbers: 1
+  combineTime: 0.1
 --- !u!1 &3362070435164484616
 GameObject:
   m_ObjectHideFlags: 0
@@ -2180,7 +2199,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.0017
+  m_Radius: 0.003
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &7476897257678134446
 MonoBehaviour:

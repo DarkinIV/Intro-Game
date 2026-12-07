@@ -136,7 +136,7 @@ public class KnightCombat : PlayerCombat, IDamageInterceptor
     public void SpinHit()
     {
         int damage = Mathf.RoundToInt(playerStats.strength.Value * spin.strengthMultiplier);
-        DealAreaDamage(transform.position + Vector3.up, spin.radius, damage);
+        DealAreaDamage(transform.position + Vector3.up, spin.radius, damage, DamageType.Physical, spin.poiseDamage);
 
         if (spinParticles != null)
             Destroy(Instantiate(spinParticles, transform), 2f);
@@ -151,12 +151,9 @@ public class KnightCombat : PlayerCombat, IDamageInterceptor
             Destroy(Instantiate(unkillableParticles, transform), duration);
     }
 
-    // While Unkillable is on, nothing can take him below 1 health
+    // While Unkillable is on he takes no damage at all, so hits don't flinch or stagger him either
     public int InterceptDamage(int damage, DamageType damageType, CharacterCombat attacker)
     {
-        if (!UnkillableActive)
-            return damage;
-
-        return Mathf.Min(damage, playerStats.currentHealth - 1);
+        return UnkillableActive ? 0 : damage;
     }
 }

@@ -167,14 +167,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentState: 0
-  detectionRadius: 10
+  detectionRadius: 14
   viewAngle: 120
-  hearingRadius: 3
+  hearingRadius: 7
   eyeHeight: 1.6
   sightBlockers:
     serializedVersion: 2
     m_Bits: 4294967295
-  loseTargetRadius: 13
+  loseTargetRadius: 22
   forgetTime: 5
   allyAlertRadius: 8
   walkMultiplier: 0.4
@@ -189,6 +189,9 @@ MonoBehaviour:
     trackTime: 0.5
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Combo A
     animationID: 1
     minRange: 0.5
@@ -196,9 +199,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 6
     weight: 1
-    trackTime: 0.5
+    trackTime: 0.85
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Lazy Attack
     animationID: 2
     minRange: 0.5
@@ -206,9 +212,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 4
     weight: 1
-    trackTime: 0.4
+    trackTime: 0.9
     damageMultiplier: 1.5
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Slash
     animationID: 3
     minRange: 0
@@ -216,9 +225,12 @@ MonoBehaviour:
     maxAngle: 35
     cooldown: 1.5
     weight: 2
-    trackTime: 0.3
+    trackTime: 1.1
     damageMultiplier: 2.2
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Windup
     animationID: 4
     minRange: 0.5
@@ -226,9 +238,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 2.5
     weight: 1.5
-    trackTime: 0.4
-    damageMultiplier: 1
+    trackTime: 1.1
+    damageMultiplier: 1.4
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   - name: Double Spike
     animationID: 5
     minRange: 0.5
@@ -236,9 +251,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 2.5
     weight: 1.5
-    trackTime: 0.4
+    trackTime: 1.4
     damageMultiplier: 1
     animationSpeed: 1
+    hyperArmour: 0.5
+    followUpChance: 0.5
+    speedVariation: 0.1
   recoveryTime: 0.8
   repickTime: 0.5
   repickDistance: 2
@@ -262,11 +280,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth:
-    baseValue: 40
+    baseValue: 70
   maxStamina:
     baseValue: 15
   strength:
-    baseValue: 12
+    baseValue: 18
   magic:
     baseValue: 15
   moveSpeedBase: 5
@@ -472,9 +490,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.15
-  m_Height: 1.08
+  m_Height: 1.1
   m_Direction: 0
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: -0.15, y: 0, z: 0}
 --- !u!1 &1284413539319810716
 GameObject:
   m_ObjectHideFlags: 0
@@ -732,9 +750,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.15
-  m_Height: 1.08
+  m_Height: 1.1
   m_Direction: 0
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0.15, y: 0, z: 0}
 --- !u!1 &3829602925921853339
 GameObject:
   m_ObjectHideFlags: 0
@@ -852,7 +870,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.3
+  m_Radius: 0.4
   m_Height: 0.6
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
@@ -973,7 +991,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.3
+  m_Radius: 0.4
   m_Height: 0.6
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}

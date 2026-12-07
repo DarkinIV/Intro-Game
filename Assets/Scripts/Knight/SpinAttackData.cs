@@ -7,4 +7,5 @@ public class SpinAttackData : BasicAbilityData
     [Header("Spin Attack")]
     public float radius = 3f;
     public float strengthMultiplier = 1.5f;   // damage = strength * this
+    public int poiseDamage = 20;
 }

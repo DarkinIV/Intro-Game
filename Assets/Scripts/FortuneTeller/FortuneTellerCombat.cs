@@ -8,6 +8,9 @@ public class FortuneTellerCombat : PlayerCombat
 {
     [SerializeField] float fatedKillMana = 30f;
 
+    [Header("Tower")]
+    [SerializeField] int towerPoiseDamage = 20;   // how hard the explosion knocks everyone it hits
+
     [Header("Effects")]
     [SerializeField] GameObject fateMarkParticles;
     [SerializeField] GameObject towerParticles;
@@ -142,7 +145,7 @@ public class FortuneTellerCombat : PlayerCombat
         if (FateActive && !victim.IsDead && markedEnemies.Contains(victim))
         {
             int extraDamage = Mathf.RoundToInt((GetAttackDamage() + BonusDamage) * (critMultiplier - 1f));
-            DealAbilityDamage(victim, extraDamage, DamageType.Magic);
+            DealAbilityDamage(victim, extraDamage, DamageType.Magic, 0);   // the orb hit already knocked them
         }
 
         // Death card: finishes off the enemy if it's low enough
@@ -157,7 +160,7 @@ public class FortuneTellerCombat : PlayerCombat
         {
             towerUntil = 0f;
             int towerDamage = Mathf.RoundToInt(playerStats.magic.Value * towerMultiplier);
-            DealAreaDamage(victim.transform.position, towerRadius, towerDamage, DamageType.Magic);
+            DealAreaDamage(victim.transform.position, towerRadius, towerDamage, DamageType.Magic, towerPoiseDamage);
 
             if (towerParticles != null)
                 Destroy(Instantiate(towerParticles, victim.transform.position, Quaternion.identity), 2f);

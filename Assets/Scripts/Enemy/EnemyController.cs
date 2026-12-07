@@ -54,8 +54,6 @@ public class EnemyController : MonoBehaviour, IResettable
     [Header("Attacks")]
     [SerializeField] List<EnemyAttack> attacks = new List<EnemyAttack>();
     [SerializeField] float recoveryTime = 0.8f; // pause after every attack
-    [Tooltip("The animator state for walking and standing. An interrupted attack animation is cut back to this")]
-    [SerializeField] string moveState = "Locomotion";
     [Tooltip("When the attack it picked doesn't fit the distance, how long it waits before checking again, in seconds")]
     [SerializeField] float repickTime = 0.5f;
     [Tooltip("If the player is more than this far outside the attack's min-max range at that check, it picks another attack")]
@@ -67,7 +65,7 @@ public class EnemyController : MonoBehaviour, IResettable
     [SerializeField] float spotAnimationTime = 1.5f;
 
     [Header("Type")]
-    [SerializeField] bool isHeavy; // the whip can't pull it, the Acrobat zips over to it instead
+    [SerializeField] bool isHeavy;
     [SerializeField] bool isBoss;
 
     [Header("UI")]
@@ -88,6 +86,7 @@ public class EnemyController : MonoBehaviour, IResettable
     EnemyCombat combat;
 
     Transform target;
+    float targetRadius; // how wide the player's body is, so small enemies stop at it
     EnemyAttack currentAttack;
     float nextRepickTime;
     Quaternion homeRotation;
@@ -224,6 +223,18 @@ public class EnemyController : MonoBehaviour, IResettable
         agent.Move(step);
     }
 
+    void LateUpdate()
+    {
+        if (isHeavy || target == null || currentState == State.Dead || combat.IsGrabbing || !agent.enabled || !agent.isOnNavMesh)
+            return;
+
+        Vector3 away = Flat(transform.position - target.position);
+        float overlap = agent.radius + targetRadius - away.magnitude;
+
+        if (overlap > 0f && away.sqrMagnitude > 0.0001f)
+            agent.Move(away.normalized * overlap);
+    }
+
     void UpdateAnimator()
     {
         animator.SetBool(StunnedParam, IsStunned);
@@ -310,6 +321,7 @@ public class EnemyController : MonoBehaviour, IResettable
             return;
 
         target = player;
+        targetRadius = player.GetComponent<CharacterController>().radius;
         lastSeenTime = Time.time;
         currentAttack = null;
         SetState(State.Chase);
@@ -352,7 +364,7 @@ public class EnemyController : MonoBehaviour, IResettable
         NoticeAttacker();
     }
 
-    // It stays staggered for the Stagger Time.
+    // It stays staggered for the Stagger Time
     void Stagger()
     {
         Interrupt(State.Staggered);
@@ -362,9 +374,6 @@ public class EnemyController : MonoBehaviour, IResettable
     // Stops whatever it was doing and switches to a stagger, stun or special animation
     void Interrupt(State state)
     {
-        if (combat.IsAttacking && animator.HasState(0, Animator.StringToHash(moveState)))
-            animator.CrossFade(moveState, 0.15f);
-
         combat.CancelAttack();
         StopMoving();
         SetState(state);
@@ -444,6 +453,7 @@ public class EnemyController : MonoBehaviour, IResettable
     void BeginAttack()
     {
         SetState(State.Attack);
+        stateStartTime = Time.time;   // a follow-up is already in Attack, so restart the timer for its tracking
         StopMoving();
 
         currentAttack.readyTime = Time.time + currentAttack.cooldown;
@@ -459,9 +469,24 @@ public class EnemyController : MonoBehaviour, IResettable
 
         if (!combat.IsAttacking)
         {
-            currentAttack = null;
-            SetState(State.Recover);
+            currentAttack = PickFollowUp();
+
+            if (currentAttack != null)
+                BeginAttack();
+            else
+                SetState(State.Recover);
         }
+    }
+
+    // Follow up into another attack instead of recovering so the player can't punish after every single swing
+    EnemyAttack PickFollowUp()
+    {
+        if (Random.value > currentAttack.followUpChance)
+            return null;
+
+        float distance = Flat(target.position - transform.position).magnitude;
+
+        return PickAttack(distance);
     }
 
     void UpdateRecover()

@@ -14,6 +14,8 @@ public class WeaponItem : Equipment
     [Min(0)] public int attackStaminaCost = 15;
     public float attackRateModifier = 0f;
     public int bonusDamage = 0;
+    [Tooltip("How much each hit wears down an enemy's poise, separate from the damage. Light weapons low, heavy weapons high")]
+    [Min(0)] public int poiseDamage = 8;
     [Tooltip("How fast you can move while attacking. 0 means you stand still")]
     [Range(0f, 1f)] public float attackMoveMultiplier = 0f;
 
