@@ -32,7 +32,7 @@ public class EnemyCombat : CharacterCombat
     [SerializeField] DamageType damageType = DamageType.Physical;
 
     [Header("Projectile (ranged enemies)")]
-    [SerializeField] ProjectileSettings projectile = new ProjectileSettings();
+    [SerializeField] List<ProjectileSettings> projectiles = new List<ProjectileSettings>();
 
     // Set by BossPhases while the game runs
     public float attackSpeedMultiplier = 1f;
@@ -127,12 +127,12 @@ public class EnemyCombat : CharacterCombat
         return chosenHitboxes;
     }
 
-    protected override bool CanShoot => projectile.prefab != null;
+    protected override bool CanShoot => projectiles[0].prefab != null;
 
-    protected override void Shoot()
+    protected override void Shoot(int index)
     {
-        Transform muzzle = projectile.muzzle != null ? projectile.muzzle : transform;
-        LaunchProjectile(projectile.prefab, muzzle, projectile.speed, projectile.lifetime, projectile.homing, projectile.turnSpeed);
+        Transform muzzle = projectiles[index].muzzle != null ? projectiles[index].muzzle : transform;
+        LaunchProjectile(projectiles[index].prefab, muzzle, projectiles[index].speed, projectiles[index].lifetime, projectiles[index].homing, projectiles[index].turnSpeed);
     }
 
     void AnnounceAttack()

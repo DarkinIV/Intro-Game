@@ -2,9 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Fired by ranged weapons and ranged enemies. Flies straight, or turns towards the target if it's homing.
+// Normally it disappears on the first thing it hits, a piercing one keeps going through characters.
 [RequireComponent(typeof(Collider))]
 public class Projectile : MonoBehaviour, IResettable
 {
+    [SerializeField] bool piercing;
+    [SerializeField] GameObject impactEffect; // Optional effect spawned wherever it hits something
+    [SerializeField] float impactEffectLifetime = 2f;
+
     CharacterCombat owner;
     Transform target;
     Collider targetCollider;
@@ -126,12 +131,28 @@ public class Projectile : MonoBehaviour, IResettable
         }
 
         owner.DealDamage(victim);
-        Stop();
+
+        if (piercing)
+        {
+            SpawnImpact();
+            passedThrough.Add(victim);   // carries on, but can't hit them again
+        }
+        else
+        {
+            Stop();
+        }
     }
 
     void Stop()
     {
         finished = true;
+        SpawnImpact();
         Destroy(gameObject);
+    }
+
+    void SpawnImpact()
+    {
+        if (impactEffect != null)
+            Destroy(Instantiate(impactEffect, transform.position, transform.rotation), impactEffectLifetime);
     }
 }

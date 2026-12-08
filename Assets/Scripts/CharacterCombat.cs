@@ -1,5 +1,6 @@
 // AI use: Claude added target checks, ability and area damage, and simplified the rest.
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -230,7 +231,7 @@ public class CharacterCombat : MonoBehaviour
             hitbox.StopSwing();
     }
 
-    public void FireProjectile()
+    public void FireProjectile(int index)
     {
         if (interrupted)
             return;
@@ -240,7 +241,7 @@ public class CharacterCombat : MonoBehaviour
         if (!CanShoot || !ConsumeAttackCost())
             return;
 
-        Shoot();
+        Shoot(index);
         OnStrike?.Invoke();
     }
 
@@ -264,7 +265,7 @@ public class CharacterCombat : MonoBehaviour
     protected virtual List<Hitbox> AllHitboxes => noHitboxes;
     protected virtual List<Hitbox> GetHitboxes(string part) => AllHitboxes;
     protected virtual bool CanShoot => false;
-    protected virtual void Shoot() { }
+    protected virtual void Shoot(int index) { }
     protected virtual bool CanAttack() => true;
     protected virtual bool ConsumeAttackCost() => true;
     protected virtual int GetAttackDamage() => stats.strength.Value;

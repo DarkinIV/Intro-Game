@@ -1,8 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "New Weapon", menuName = "Inventory/Weapon")]
 public class WeaponItem : Equipment
 {
+    [System.Serializable]
+    public class ProjectileSettings
+    {
+        public GameObject prefab;
+        public float speed = 12f;
+        public float lifetime = 4f;
+        public bool homing;
+        public float turnSpeed = 180f;
+    }
     public enum AttackKind { Melee, Ranged }
     public enum ProjectileMode { Straight, Homing }
 
@@ -14,17 +24,13 @@ public class WeaponItem : Equipment
     [Min(0)] public int attackStaminaCost = 15;
     public float attackRateModifier = 0f;
     public int bonusDamage = 0;
-    [Tooltip("How much each hit wears down an enemy's poise, separate from the damage. Light weapons low, heavy weapons high")]
     [Min(0)] public int poiseDamage = 8;
     [Tooltip("How fast you can move while attacking. 0 means you stand still")]
     [Range(0f, 1f)] public float attackMoveMultiplier = 0f;
 
     [Header("Projectile (if ranged)")]
-    public GameObject projectilePrefab;
-    public ProjectileMode projectileMode = ProjectileMode.Straight;
-    [Min(0.1f)] public float projectileSpeed = 15f;
-    [Min(0.1f)] public float projectileLifetime = 5f;
-    public float projectileTurnSpeed = 360f;
+    public List<ProjectileSettings> projectiles = new List<ProjectileSettings>();
+    public int currentProjectileIndex = 0;
 
     [Header("Stat Bonuses")]
     public int maxStaminaModifier = 0;

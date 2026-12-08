@@ -349,13 +349,13 @@ MonoBehaviour:
   animator: {fileID: 0}
   lockOnTransform: {fileID: 9125710862102728242}
   damageType: 0
-  projectile:
-    prefab: {fileID: 7638945631581436254, guid: 24188a813ea9de8448b5ffa5bc2d3ba2, type: 3}
-    muzzle: {fileID: 7732357841051926225}
-    speed: 8
-    lifetime: 8
+  projectiles:
+  - prefab: {fileID: 7638945631581436254, guid: 24188a813ea9de8448b5ffa5bc2d3ba2, type: 3}
+    muzzle: {fileID: 7732164812830271785}
+    speed: 7
+    lifetime: 7
     homing: 1
-    turnSpeed: 180
+    turnSpeed: 160
   attackSpeedMultiplier: 1
   grabReach: 0.4
   grabPoint: {fileID: 1564245877526223679}
@@ -3159,9 +3159,9 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1114671073324054466}
   m_SourcePrefab: {fileID: 100100000, guid: cda9515b23e2f454b9c8d645acee645e, type: 3}
---- !u!4 &7732357841051926225 stripped
+--- !u!4 &7732164812830271785 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 4584299226564656, guid: cda9515b23e2f454b9c8d645acee645e, type: 3}
+  m_CorrespondingSourceObject: {fileID: 4708067911360456, guid: cda9515b23e2f454b9c8d645acee645e, type: 3}
   m_PrefabInstance: {fileID: 7736782942481594081}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7732434977565766761 stripped

@@ -50,11 +50,12 @@ public class PlayerCombat : CharacterCombat
 
     protected override bool CanShoot => weapons.CurrentWeapon != null && weapons.CurrentWeapon.attackKind == WeaponItem.AttackKind.Ranged;
 
-    protected override void Shoot()
+    protected override void Shoot(int index)
     {
         WeaponItem weapon = weapons.CurrentWeapon;
-        bool homing = weapon.projectileMode == WeaponItem.ProjectileMode.Homing;
-        LaunchProjectile(weapon.projectilePrefab, weapons.Muzzle, weapon.projectileSpeed, weapon.projectileLifetime, homing, weapon.projectileTurnSpeed);
+        index = weapon.currentProjectileIndex;
+        WeaponItem.ProjectileSettings selectedProjectile = weapon.projectiles[index];
+        LaunchProjectile(selectedProjectile.prefab, weapons.Muzzle, selectedProjectile.speed, selectedProjectile.lifetime, selectedProjectile.homing, selectedProjectile.turnSpeed);
     }
 
     // Stamina and damage

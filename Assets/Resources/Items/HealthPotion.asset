@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: HealthPotion
   m_EditorClassIdentifier: 
   name: Health Potion
-  icon: {fileID: 21300000, guid: 18e814e5172ef4f7c94dcade1d2cdc72, type: 3}
+  icon: {fileID: 1816812091, guid: cc66532b815176f428ec66f212eff653, type: 3}
   description: Heal a portion of your missing heaelth
-  category: 2
   showInInventory: 1
   isStackable: 1
   maxStack: 5

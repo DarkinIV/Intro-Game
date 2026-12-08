@@ -339,13 +339,13 @@ MonoBehaviour:
   animator: {fileID: 0}
   lockOnTransform: {fileID: 9125710862102728242}
   damageType: 1
-  projectile:
-    prefab: {fileID: 7638945631581436254, guid: 93b2e5702d1d8a24c953aa09158472cd, type: 3}
+  projectiles:
+  - prefab: {fileID: 7638945631581436254, guid: 93b2e5702d1d8a24c953aa09158472cd, type: 3}
     muzzle: {fileID: 3267159406311019971}
-    speed: 14
-    lifetime: 6
+    speed: 7
+    lifetime: 7
     homing: 0
-    turnSpeed: 180
+    turnSpeed: 160
   attackSpeedMultiplier: 1
   grabReach: 0.4
   grabPoint: {fileID: 873980755861437388}

@@ -24,11 +24,14 @@ MonoBehaviour:
   attackStaminaCost: 22
   attackRateModifier: 0
   bonusDamage: 2
+  poiseDamage: 8
   attackMoveMultiplier: 0
-  projectilePrefab: {fileID: 7638945631581436254, guid: 3a84fd2a827d3aa44a265f0cb7e76dd6, type: 3}
-  projectileMode: 1
-  projectileSpeed: 7
-  projectileLifetime: 7
-  projectileTurnSpeed: 90
+  projectiles:
+  - prefab: {fileID: 7638945631581436254, guid: 3a84fd2a827d3aa44a265f0cb7e76dd6, type: 3}
+    speed: 12
+    lifetime: 6
+    homing: 1
+    turnSpeed: 180
+  currentProjectileIndex: 0
   maxStaminaModifier: 0
   moveSpeedModifier: 0

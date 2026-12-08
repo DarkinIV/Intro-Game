@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: PortalGem
   m_EditorClassIdentifier: 
   name: Portal Gem
-  icon: {fileID: 21300000, guid: 7a5b85441c4a62744badbdf33a8d6272, type: 3}
+  icon: {fileID: -26777735, guid: cc66532b815176f428ec66f212eff653, type: 3}
   description: Collect all 64 gems to return to your own world
-  category: 1
   showInInventory: 1
   isStackable: 1
   maxStack: 64
