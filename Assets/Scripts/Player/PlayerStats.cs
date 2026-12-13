@@ -58,8 +58,8 @@ public class PlayerStats : CharacterStats
     public IReadOnlyList<Ability> Abilities => abilities;
     public UltimateAbility Ultimate { get; private set; }
 
-    // The Knight's block stops stamina coming back while it's held
-    public bool StaminaRegenPaused { get; set; }
+    // Lower while the Knight is guarding
+    public float StaminaRegenMultiplier { get; set; } = 1f;
 
     // How long a dash makes you invulnerable. Upgrades can add or take time away later.
     public float IFrameDuration => Mathf.Max(0f, baseIFrameDuration + iFrameBonus);
@@ -168,7 +168,7 @@ public class PlayerStats : CharacterStats
     {
         base.ResetStats();
 
-        StaminaRegenPaused = false;
+        StaminaRegenMultiplier = 1f;
         CurrentHealthPotions = startingHealthPotions;
         OnPotionsChanged?.Invoke(CurrentHealthPotions, maxHealthPotions);
         SetInsanity(0f);
@@ -184,14 +184,14 @@ public class PlayerStats : CharacterStats
 
     void RegenerateStamina()
     {
-        if (StaminaRegenPaused || currentStamina >= maxStamina.Value)
+        if (currentStamina >= maxStamina.Value)
             return;
 
         // Wait a moment after using stamina before it starts coming back
         if (Time.time - lastStaminaSpendTime < staminaRegenDelay)
             return;
 
-        RegainStamina(staminaRegenPerSecond * Time.deltaTime);
+        RegainStamina(staminaRegenPerSecond * StaminaRegenMultiplier * Time.deltaTime);
     }
 
     // Works as long as there's at least 1 stamina left, even if the cost is more than that

@@ -7,6 +7,7 @@ using UnityEngine;
 // Attacking for both the player and the enemies.
 // Animation events (OpenHitbox, FireProjectile, the combo window) decide when things happen during a swing,
 // and AttackStateBehaviour tells us whether we're in an attack animation at all.
+// A swing commits you until RecoveryStart (rolling allowed) and EndAttack (walking allowed).
 // Where the hitboxes and projectiles come from is up to each kind of character:
 // PlayerCombat uses the weapon being held, EnemyCombat uses the enemy's own body parts and stats.
 [RequireComponent(typeof(CharacterStats))]
@@ -15,6 +16,7 @@ public class CharacterCombat : MonoBehaviour
     // How long the animator gets to actually start the attack after it's pressed
     const float AttackStartGrace = 0.3f;
     static readonly int AttackTrigger = Animator.StringToHash("Attack");
+    static readonly int StopAttackTrigger = Animator.StringToHash("StopAttack");
     protected static readonly int AttackSpeedParam = Animator.StringToHash("AttackSpeed");
 
     public Transform Target;
@@ -29,17 +31,21 @@ public class CharacterCombat : MonoBehaviour
     bool queued;
     bool interrupted; // ignore events from an attack that got cancelled
     bool committed; // the hit has happened
+    bool canRollOut;
+    float recoveryStartTime;
     bool recovered; // the hit is over so we can move again
+    bool hasStopTrigger; // enemies' animators don't have StopAttack
 
     bool Busy => activeAttackStates > 0 || Time.time < pendingUntil;
 
     // True from pressing attack until the attack animation has finished
     public bool IsAttacking => Busy;
 
-    // From pressing attack until the hit is over you can't move (or only slowly)
     public bool IsMovementLocked => Busy && !recovered;
-    // During the hit itself you can't turn or dash
     public bool IsCommitted => committed && !recovered;
+    public bool CanCancel => !Busy || recovered || canRollOut;   // roll or block out of the swing
+    public int AttackPower => GetAttackDamage() + BonusDamage;
+    public bool IsBuffering => canCombo || canContinue || canRollOut;
     public float MoveMultiplier => IsMovementLocked ? AttackMoveMultiplier : 1f;
 
     public event System.Action OnAttack; // attack was pressed
@@ -52,6 +58,12 @@ public class CharacterCombat : MonoBehaviour
     {
         stats = GetComponent<CharacterStats>();
         animator = GetComponentInChildren<Animator>();
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.nameHash == StopAttackTrigger)
+                hasStopTrigger = true;
+        }
     }
 
     protected virtual void OnEnable()
@@ -81,7 +93,8 @@ public class CharacterCombat : MonoBehaviour
         if (stats.IsDead || !IsArmed)
             return;
 
-        if (!Busy)
+        // Also once the swing is over
+        if (!Busy || recovered)
         {
             StartAttack();
             return;
@@ -102,15 +115,20 @@ public class CharacterCombat : MonoBehaviour
 
         queued = false;
         canCombo = false;
+        recovered = false;
+        committed = false;
         pendingUntil = Time.time + AttackStartGrace;
 
         animator.SetTrigger(AttackTrigger);
         OnAttack?.Invoke();
     }
 
-    // Used by dashing, stuns and dying
+    // Used by rolling, blocking, jumping or walking out of a swing, stuns and dying. Also cuts the animation
     public void CancelAttack()
     {
+        if (Busy && hasStopTrigger)
+            animator.SetTrigger(StopAttackTrigger);
+
         interrupted = true;
         recovered = true;
         pendingUntil = 0f;
@@ -118,10 +136,22 @@ public class CharacterCombat : MonoBehaviour
         animator.ResetTrigger(AttackTrigger);
     }
 
+    public void ClearQueuedAttack()
+    {
+        queued = false;
+    }
+
+    // Moving can cut the swing a moment after it can be rolled out of, unless the next hit is queued
+    public bool CanMoveOut(float delay)
+    {
+        return !queued && (recovered || (canRollOut && Time.time >= recoveryStartTime + delay));
+    }
+
     void ResetAttackFlags()
     {
         canCombo = false;
         canContinue = false;
+        canRollOut = false;
         queued = false;
         CloseAllHitboxes();
         OnAttackFinished();
@@ -141,8 +171,12 @@ public class CharacterCombat : MonoBehaviour
         interrupted = false;
         canCombo = false;
         canContinue = false;
+        canRollOut = false;
         committed = false;
         recovered = false;
+
+        if (hasStopTrigger)
+            animator.ResetTrigger(StopAttackTrigger);
     }
 
     public void AttackStateExited()
@@ -187,9 +221,20 @@ public class CharacterCombat : MonoBehaviour
 
         queued = false;
         canContinue = false;   // only one next hit per window
+        canRollOut = false;    // committed to the next hit now
         CloseAllHitboxes();
         animator.SetTrigger(AttackTrigger);
         OnAttack?.Invoke();
+    }
+
+    // From here some actions can cancel the swing
+    public void RecoveryStart()
+    {
+        if (interrupted)
+            return;
+
+        canRollOut = true;
+        recoveryStartTime = Time.time;
     }
 
     // No next hit was queued, so the attack is over

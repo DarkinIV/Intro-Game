@@ -73,6 +73,10 @@ public class PlayerController : MonoBehaviour
     [Header("Combat")]
     [SerializeField] float lockOnRange = 12f;
     [SerializeField] float lockLossRange = 24f;
+    [Tooltip("How hard to flick the mouse sideways to switch lock-on targets")]
+    [SerializeField] float switchFlick = 4f;
+    [Tooltip("Seconds after RecoveryStart before moving can cut an attack (rolling, jumping and blocking can straight away)")]
+    [SerializeField] float moveCancelDelay = 0.1f;
 
     protected CharacterController controller;
     protected PlayerStats stats;
@@ -91,6 +95,7 @@ public class PlayerController : MonoBehaviour
     // Lock on
     Transform lockedTarget;
     CharacterStats lockedEnemyStats; // the locked enemy's stats, so we don't look them up every frame
+    float nextSwitchTime;
 
     // Jumping
     float lastGroundedTime = -999f;
@@ -99,6 +104,7 @@ public class PlayerController : MonoBehaviour
 
     // Dashing
     float nextDashTime;
+    bool dashBuffered;
     Coroutine dashRoutine;
     HashSet<CharacterCombat> perfectDodgedBy = new HashSet<CharacterCombat>();
     float dodgeIFramesUntil;
@@ -216,16 +222,32 @@ public class PlayerController : MonoBehaviour
         // Abilities that move the player call MoveExternal, and the dash moves us in its coroutine.
         if (ExternalControl || IsDashing) { }
         else if (IsSliding) ContinueSlide();
-        else if (IsWallRunning || IsWallClimbing || TryStartWall()) ContinueWall();
+        else if (IsWallRunning || IsWallClimbing || (!combat.IsMovementLocked && TryStartWall())) ContinueWall();
         else Move();
 
-        if (Input.GetKeyDown(KeyCode.LeftShift))
+        // A roll pressed late in an attack waits until the attack lets us roll
+        if (Input.GetKeyDown(KeyCode.LeftShift) && (combat.CanCancel || combat.IsBuffering))
+        {
+            dashBuffered = true;
+            combat.ClearQueuedAttack();
+        }
+
+        if (dashBuffered && combat.CanCancel)
+        {
+            dashBuffered = false;
             Dash();
+        }
+
+        if (combat.IsAttacking && moveDirection.magnitude > 0.1f && combat.CanMoveOut(moveCancelDelay))
+            combat.CancelAttack();
 
         if (!IsBusy)
         {
             if (Input.GetMouseButtonDown(0))
+            {
+                dashBuffered = false;
                 Attack();
+            }
 
             if (Input.GetKeyDown(KeyCode.E))
                 interactor.TryInteract();
@@ -318,7 +340,8 @@ public class PlayerController : MonoBehaviour
         if (isSprinting)
             speed *= sprintMultiplier;
 
-        HandleJump();
+        if (combat.CanCancel)
+            HandleJump();
 
         if (!combat.IsCommitted)
         {
@@ -480,6 +503,9 @@ public class PlayerController : MonoBehaviour
 
     void Jump()
     {
+        if (combat.IsAttacking)
+            combat.CancelAttack();
+
         ConsumeJump();
         verticalVelocity = JumpSpeed;
         lastGroundedTime = -999f;
@@ -496,7 +522,7 @@ public class PlayerController : MonoBehaviour
 
     void Dash()
     {
-        if (IsDashing || IsSliding || ExternalControl || combat.IsCommitted || Time.time < nextDashTime)
+        if (IsDashing || IsSliding || ExternalControl || !combat.CanCancel || Time.time < nextDashTime)
             return;
 
         // Pressing dash while sprinting does a slide instead
@@ -845,6 +871,7 @@ public class PlayerController : MonoBehaviour
     void Stagger()
     {
         InterruptActions();
+        animator.ResetTrigger(HitTrigger);
         animator.SetTrigger(StaggerTrigger);
     }
 
@@ -906,6 +933,7 @@ public class PlayerController : MonoBehaviour
         combat.CancelAttack();
         StopMovementActions();
         isSprinting = false;
+        dashBuffered = false;
     }
 
     // Called by Player when we rest or die. Stops everything we were in the middle of and puts us at the spot.
@@ -954,6 +982,17 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Mouse2))
             ToggleLockOn();
 
+        // Flick the mouse sideways to move the lock to another enemy
+        if (lockedTarget != null && Time.time >= nextSwitchTime)
+        {
+            float flick = Input.GetAxisRaw("Mouse X");
+
+            if (flick > switchFlick)
+                SwitchTarget(1);
+            else if (flick < -switchFlick)
+                SwitchTarget(-1);
+        }
+
         // Drop the lock if the enemy died or got too far away
         if (lockedTarget != null)
         {
@@ -990,17 +1029,7 @@ public class PlayerController : MonoBehaviour
 
         foreach (EnemyCombat enemy in FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
         {
-            // Dead, or still disguised (an ambush enemy's brain is switched off until it springs)
-            if (enemy.GetComponent<CharacterStats>().IsDead || !enemy.GetComponent<EnemyController>().enabled)
-                continue;
-
-            if (Vector3.Distance(transform.position, enemy.transform.position) > lockOnRange)
-                continue;
-
-            Vector3 screenPos = cam.WorldToViewportPoint(enemy.transform.position + Vector3.up);
-
-            // Behind the camera
-            if (screenPos.z <= 0)
+            if (!CanLockOn(enemy, out Vector3 screenPos))
                 continue;
 
             float distanceToCentre = Vector2.Distance(new Vector2(screenPos.x, screenPos.y), new Vector2(0.5f, 0.5f));
@@ -1013,6 +1042,48 @@ public class PlayerController : MonoBehaviour
         }
 
         SetLockTarget(closest);
+    }
+
+    // side is 1 for the next enemy to the right on screen, -1 for the left
+    void SwitchTarget(int side)
+    {
+        float currentX = cam.WorldToViewportPoint(lockedTarget.position).x;
+        Transform next = null;
+        float nextGap = Mathf.Infinity;
+
+        foreach (EnemyCombat enemy in FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
+        {
+            if (enemy.lockOnTransform == lockedTarget || !CanLockOn(enemy, out Vector3 screenPos))
+                continue;
+
+            float gap = (screenPos.x - currentX) * side;
+            if (gap > 0f && gap < nextGap)
+            {
+                nextGap = gap;
+                next = enemy.lockOnTransform;
+            }
+        }
+
+        if (next == null)
+            return;
+
+        SetLockTarget(next);
+        nextSwitchTime = Time.time + 0.3f;   // so one flick doesn't skip past several enemies
+    }
+
+    // Alive, not disguised (an ambush enemy's brain is off until it springs), in range and in front of the camera
+    bool CanLockOn(EnemyCombat enemy, out Vector3 screenPos)
+    {
+        screenPos = Vector3.zero;
+
+        if (enemy.GetComponent<CharacterStats>().IsDead || !enemy.GetComponent<EnemyController>().enabled)
+            return false;
+
+        if (Vector3.Distance(transform.position, enemy.transform.position) > lockOnRange)
+            return false;
+
+        screenPos = cam.WorldToViewportPoint(enemy.transform.position + Vector3.up);
+        return screenPos.z > 0;
     }
 
     // Each character overrides these for its own moves

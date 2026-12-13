@@ -16,7 +16,19 @@ public class KnightController : PlayerController
     protected override void Update()
     {
         base.Update();
-        knightCombat.SetBlocking(Input.GetMouseButton(1) && !IsBusy && !stats.IsDead);
+
+        bool block = Input.GetMouseButton(1) && !IsBusy && !stats.IsDead;
+
+        // Like rolling, the shield only comes up once the swing allows it (RecoveryStart), and cuts the rest of it
+        if (block && combat.IsAttacking)
+        {
+            if (combat.CanCancel)
+                combat.CancelAttack();
+            else
+                block = false;
+        }
+
+        knightCombat.SetBlocking(block);
     }
 
     // Can't attack with the shield up

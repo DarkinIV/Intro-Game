@@ -192,6 +192,7 @@ public class CharacterStats : MonoBehaviour
             return;
 
         poise = maxPoise.Value;
+        hitUntil = 0f;   // the stagger replaces any flinch
         staggeredUntil = Time.time + staggerTime;
         OnStaggered?.Invoke();
     }

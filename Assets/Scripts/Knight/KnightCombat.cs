@@ -12,7 +12,9 @@ public class KnightCombat : PlayerCombat, IDamageInterceptor
     [SerializeField] Collider shieldCollider;
     [Range(0f, 1f)]
     [SerializeField] float damageNegation = 0.7f;    // 1 blocks the whole hit
-    [SerializeField] float blockStaminaCost = 20f;   // per blocked hit (parries are free)
+    [SerializeField] float staminaPerDamage = 1.2f;  // stamina a blocked hit costs per point of its damage (parries are free)
+    [Range(0f, 1f)]
+    [SerializeField] float guardStaminaRegen = 0.3f; // stamina comes back this much slower while guarding
 
     [Header("Parry")]
     [SerializeField] float parryStunTime = 1.2f;     // how long a parried enemy is stunned
@@ -58,7 +60,7 @@ public class KnightCombat : PlayerCombat, IDamageInterceptor
     {
         IsBlocking = blocking;
         animator.SetBool(BlockingParam, blocking);
-        playerStats.StaminaRegenPaused = blocking;
+        playerStats.StaminaRegenMultiplier = blocking ? guardStaminaRegen : 1f;
 
         // Always drop the shield when letting go, even if the animation got cut off
         if (!blocking)
@@ -97,10 +99,21 @@ public class KnightCombat : PlayerCombat, IDamageInterceptor
             return;
         }
 
-        // A normal block costs stamina and still lets some damage through.
-        // With no stamina left the guard breaks and he takes the whole hit.
-        bool guarded = playerStats.TrySpendStamina(blockStaminaCost);
-        attacker.DealDamage(playerStats, guarded ? 1f - damageNegation : 1f);
+        // Harder hits cost more stamina. If he can't afford it the guard breaks:
+        // he's staggered and takes the whole hit.
+        float cost = attacker.AttackPower * staminaPerDamage;
+        bool guardBroken = playerStats.currentStamina < cost;
+        playerStats.TrySpendStamina(cost);
+
+        if (guardBroken)
+        {
+            playerStats.Stagger();
+            attacker.DealDamage(playerStats);
+        }
+        else
+        {
+            attacker.DealDamage(playerStats, 1f - damageNegation);
+        }
     }
 
     // Blocks all the damage, stuns the enemy and makes the next hit stronger
