@@ -26,11 +26,17 @@ public class EnemyAttack
     [Header("How it plays")]
     [Tooltip("Seconds the enemy keeps turning towards the player after starting. After this the attack is locked in, so the player can dodge to the side")]
     public float trackTime = 0.4f;
+    [Tooltip("How long it pauses after this attack, the player's chance to hit back. Big slow attacks should leave a bigger opening. 0 uses the enemy's Recovery Time")]
+    public float recoveryTime = 0f;
     public float damageMultiplier = 1f;
     [Tooltip("How fast the animation plays, 0.5 is half speed. Needs AttackSpeed as the attack state's speed multiplier")]
     public float animationSpeed = 1f;
     [Tooltip("How much less poise damage it takes during this attack, so the player can't just hit it out of the swing. 1 means it can't be staggered out of it")]
     [Range(0f, 1f)] public float hyperArmour = 0.5f;
+
+    [Header("Lunge (needs StartLunge and EndLunge animation events)")]
+    public float lungeDistance = 0f;
+    public float maxLungeStretch = 2f;
 
     [Header("Variety")]
     [Range(0f, 1f)] public float followUpChance = 0.5f;

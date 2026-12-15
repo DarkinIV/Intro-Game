@@ -171,6 +171,8 @@ MonoBehaviour:
   staggerTime: 1.1
   hitReactionThreshold: 0.25
   hitTime: 0.5
+  knockdownThreshold: 1.5
+  knockdownTime: 2.4
   maxHealthPotions: 15
   startingHealthPotions: 3
   potionHealAmount: 40

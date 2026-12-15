@@ -79,7 +79,7 @@ public class Hitbox : MonoBehaviour
             return;
 
         // Only check each character once per swing including when they dodge the attack
-        if (alreadyHit.Add(victim))
+        if (alreadyHit.Add(victim) && !Shield.TryBlock(victim, owner, owner.transform.position))
             owner.DealDamage(victim);
     }
 }

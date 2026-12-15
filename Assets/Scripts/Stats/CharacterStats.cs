@@ -50,11 +50,16 @@ public class CharacterStats : MonoBehaviour
     [Tooltip("How long a flinch lasts")]
     public float hitTime = 0.5f;
 
+    [Header("Knockdown")]
+    public float knockdownThreshold = 0f; // A hit that breaks poise and takes at least this much of max poise knocks it down instead of staggering. 0 means never
+    public float knockdownTime = 2.4f;
+
     public bool IsDead { get; private set; }
     public bool IsInvulnerable => Time.time < invulnerableUntil;
     public bool IsStaggered => Time.time < staggeredUntil;   // poise broke, the big reaction
     public bool IsFlinching => Time.time < hitUntil;         // the short hit reaction
     public bool IsReeling => IsStaggered || IsFlinching;     // either one, can't act until it's over
+    public bool IsKnockedDown => IsStaggered && knockedDown;  // the stagger was a knockdown
 
     // 0 to 1, how much poise damage is ignored right now. Enemies get it while they attack,
     // so hitting them mid swing doesn't knock them out of it (1 means it can't be staggered at all)
@@ -69,6 +74,7 @@ public class CharacterStats : MonoBehaviour
     int poise;
     float lastPoiseHitTime = -999f;
     float staggeredUntil;
+    bool knockedDown;
     float hitUntil;
     float poiseLockedUntil;
 
@@ -163,10 +169,10 @@ public class CharacterStats : MonoBehaviour
         poise = CurrentPoise - Mathf.RoundToInt(amount * (1f - HyperArmour));
         lastPoiseHitTime = Time.time;
 
-        // Poise ran out, so it's a full stagger
+        // Poise ran out, so it's a full stagger (or a knockdown if the hit was big enough)
         if (poise <= 0)
         {
-            Stagger();
+            Stagger(knockdownThreshold > 0f && amount >= maxPoise.Value * knockdownThreshold);
             return;
         }
 
@@ -186,14 +192,15 @@ public class CharacterStats : MonoBehaviour
     }
 
     // Staggers straight away (poise ran out, or the player got dropped by a grab)
-    public void Stagger()
+    public void Stagger(bool knockdown = false)
     {
         if (IsDead)
             return;
 
         poise = maxPoise.Value;
         hitUntil = 0f;   // the stagger replaces any flinch
-        staggeredUntil = Time.time + staggerTime;
+        knockedDown = knockdown;
+        staggeredUntil = Time.time + (knockdown ? knockdownTime : staggerTime);
         OnStaggered?.Invoke();
     }
 

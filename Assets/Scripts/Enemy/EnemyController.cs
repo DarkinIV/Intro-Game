@@ -5,16 +5,14 @@ using UnityEngine.AI;
 
 // The enemy's brain. It's always in one of these states:
 //   Idle           hasn't noticed the player yet
-//   Chase          gets in range of the attack it picked, and picks another if the player ends up too far off
+//   Chase          gets in range of the attack it picked
 //   Attack         plays the attack, only tracking the player for the first moment
-//   Recover        a short pause after attacking, the player's chance to hit back
+//   Recover        a short pause after attacking
 //   Staggered      ran out of poise from taking hits
 //   Stunned        whip pull, parry
 //   Busy           playing a special animation, like a boss roaring
-//   Dead
+//   Dead           Dead enemies get switched off so they can come back when the player rests or dies
 // The attacks are a list on this component, so the same brain works for every enemy.
-// Only a couple of enemies attack at once (maxAttackers), the rest circle and wait their turn.
-// Dead enemies get switched off, not destroyed, so they can come back when the player rests or dies.
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(CharacterStats))]
 [RequireComponent(typeof(EnemyCombat))]
@@ -22,15 +20,13 @@ public class EnemyController : MonoBehaviour, IResettable
 {
     public enum State { Idle, Ambush, Chase, Circle, Attack, Recover, Block, Staggered, Stunned, Busy, Dead }
 
-    // How many enemies can be attacking the player at the same time
-    public static int maxAttackers = 2;
-
     // Animator parameters, turned into numbers once instead of looking up the name every frame
     static readonly int SpeedParam = Animator.StringToHash("Speed");
     static readonly int HorizontalParam = Animator.StringToHash("Horizontal");
     static readonly int VerticalParam = Animator.StringToHash("Vertical");
     static readonly int StunnedParam = Animator.StringToHash("isStunned");
     static readonly int StaggerTrigger = Animator.StringToHash("Stagger");
+    static readonly int StaggerIDParam = Animator.StringToHash("StaggerID");
     static readonly int DeathIDParam = Animator.StringToHash("DeathID");
     static readonly int DieTrigger = Animator.StringToHash("Die");
 
@@ -48,7 +44,6 @@ public class EnemyController : MonoBehaviour, IResettable
 
     // Run speed and turn speed are on CharacterStats
     [Header("Movement")]
-    [Tooltip("Speed while circling the player, as a fraction of its run speed (Move Speed Base on CharacterStats)")]
     [Range(0f, 1f)][SerializeField] float walkMultiplier = 0.5f;
 
     [Header("Attacks")]
@@ -59,8 +54,7 @@ public class EnemyController : MonoBehaviour, IResettable
     [Tooltip("If the player is more than this far outside the attack's min-max range at that check, it picks another attack")]
     [SerializeField] float repickDistance = 2f;
 
-    [Header("Spotting")]
-    [Tooltip("Animator trigger played the first time it sees the player, like a roar. Leave empty for none")]
+    [Header("Spotting")] // Optional
     [SerializeField] string spotAnimation;
     [SerializeField] float spotAnimationTime = 1.5f;
 
@@ -70,6 +64,10 @@ public class EnemyController : MonoBehaviour, IResettable
 
     [Header("UI")]
     [SerializeField] Transform uiAnchor;
+
+    [Header("Stagger")]
+    [Tooltip("How many stagger animations its animator picks from with StaggerID. Leave at 1 if it only has one (then it doesn't need StaggerID)")]
+    [SerializeField] int staggerAnimations = 1;
 
     [Header("Death")]
     [SerializeField] int deathAnimations = 5;
@@ -95,8 +93,12 @@ public class EnemyController : MonoBehaviour, IResettable
     float lastSeenTime;
     float nextSightCheck;
     float busyUntil; // when the special animation ends
+    float recoverUntil; // when the pause after an attack ends
     Vector3 lastDestination;
     float stoppingDistance;
+    float lungeScale = 1f;
+    float groundOffset;          // the agent's baseOffset when standing on the NavMesh
+    const float fallSpeed = 6f;  // how fast it drops back down if an attack in the air gets interrupted
     bool hasSpottedPlayer;
 
     // How it started, for ResetState
@@ -125,6 +127,7 @@ public class EnemyController : MonoBehaviour, IResettable
         stats = GetComponent<CharacterStats>();
         combat = GetComponent<EnemyCombat>();
         stoppingDistance = agent.stoppingDistance;
+        groundOffset = agent.baseOffset;
 
         startPosition = transform.position;
         startRotation = transform.rotation;
@@ -215,12 +218,39 @@ public class EnemyController : MonoBehaviour, IResettable
     // The agent moves the enemy normally. During attacks we use the animation's own movement
     void OnAnimatorMove()
     {
-        if (currentState != State.Attack || !agent.enabled || !agent.isOnNavMesh)
+        if (!agent.enabled || !agent.isOnNavMesh)
             return;
 
+        if (currentState != State.Attack)
+        {
+            // Knocked out of a jump or plunge (stagger, stun), so it falls back down
+            agent.baseOffset = Mathf.MoveTowards(agent.baseOffset, groundOffset, fallSpeed * Time.deltaTime);
+            return;
+        }
+
         Vector3 step = animator.deltaPosition;
+
+        // The agent can't leave the NavMesh, so the animation's height (a jump or plunge) lifts the body above the agent instead
+        agent.baseOffset = Mathf.Max(groundOffset, agent.baseOffset + step.y);
+
+        step *= lungeScale; // lungeScale alters the distance covered by a move
         step.y = 0f;
         agent.Move(step);
+    }
+
+    // Animation events for attacks that jump or lunge at the player
+    void StartLunge()
+    {
+        if (currentState != State.Attack || currentAttack.lungeDistance <= 0f)
+            return;
+
+        float distance = Flat(target.position - transform.position).magnitude - stoppingDistance;
+        lungeScale = Mathf.Clamp(distance / currentAttack.lungeDistance, 0f, currentAttack.maxLungeStretch);
+    }
+
+    void EndLunge()
+    {
+        lungeScale = 1f;
     }
 
     void LateUpdate()
@@ -368,6 +398,11 @@ public class EnemyController : MonoBehaviour, IResettable
     void Stagger()
     {
         Interrupt(State.Staggered);
+
+        // Picks one of its stagger animations, like the death animations
+        if (staggerAnimations > 1)
+            animator.SetFloat(StaggerIDParam, Random.Range(0, staggerAnimations));
+
         animator.SetTrigger(StaggerTrigger);
     }
 
@@ -454,6 +489,7 @@ public class EnemyController : MonoBehaviour, IResettable
     {
         SetState(State.Attack);
         stateStartTime = Time.time;   // a follow-up is already in Attack, so restart the timer for its tracking
+        lungeScale = 1f;
         StopMoving();
 
         currentAttack.readyTime = Time.time + currentAttack.cooldown;
@@ -469,6 +505,8 @@ public class EnemyController : MonoBehaviour, IResettable
 
         if (!combat.IsAttacking)
         {
+            // The attack's own pause if it has one otherwise default
+            recoverUntil = Time.time + (currentAttack.recoveryTime > 0f ? currentAttack.recoveryTime : recoveryTime);
             currentAttack = PickFollowUp();
 
             if (currentAttack != null)
@@ -494,7 +532,7 @@ public class EnemyController : MonoBehaviour, IResettable
         // A slow turn, so the player has a window to punish it
         TurnTowards(Flat(target.position - transform.position), 0.3f);
 
-        if (TimeInState >= recoveryTime)
+        if (Time.time >= recoverUntil)
             SetState(State.Chase);
     }
 
@@ -660,6 +698,10 @@ public class EnemyController : MonoBehaviour, IResettable
         // Corpses shouldn't block anyone or get in the way of the NavMesh.
         // Remember which colliders were on so ResetState only turns those back on.
         StopMoving();
+
+        // Killed in the air, so it lands before the agent is switched off (otherwise the corpse floats)
+        transform.position += Vector3.up * (groundOffset - agent.baseOffset);
+        agent.baseOffset = groundOffset;
         agent.enabled = false;
         foreach (Collider col in GetComponentsInChildren<Collider>())
         {
@@ -700,6 +742,7 @@ public class EnemyController : MonoBehaviour, IResettable
         foreach (Collider col in collidersOffWhenDead)
             col.enabled = true;
         collidersOffWhenDead.Clear();
+        agent.baseOffset = groundOffset;
         agent.enabled = true;
 
         transform.SetPositionAndRotation(startPosition, startRotation);

@@ -186,10 +186,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 6
     weight: 1
-    trackTime: 0.5
+    trackTime: 0.75
     damageMultiplier: 1
     animationSpeed: 1.3
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   - name: Combo
@@ -199,10 +201,12 @@ MonoBehaviour:
     maxAngle: 30
     cooldown: 6
     weight: 1
-    trackTime: 1
+    trackTime: 2
     damageMultiplier: 1
     animationSpeed: 1.75
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   - name: Grab Attack
@@ -216,6 +220,8 @@ MonoBehaviour:
     damageMultiplier: 2
     animationSpeed: 1.2
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   - name: Spit
@@ -229,6 +235,8 @@ MonoBehaviour:
     damageMultiplier: 1
     animationSpeed: 1.4
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   - name: Triple Spit
@@ -242,6 +250,8 @@ MonoBehaviour:
     damageMultiplier: 1
     animationSpeed: 1.4
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   recoveryTime: 0.8

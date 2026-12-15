@@ -851,6 +851,8 @@ MonoBehaviour:
   staggerTime: 1
   hitReactionThreshold: 0.5
   hitTime: 0.5
+  knockdownThreshold: 0
+  knockdownTime: 2.4
 --- !u!114 &356471755736476762
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -884,9 +886,12 @@ MonoBehaviour:
     cooldown: 3
     weight: 2
     trackTime: 0.45
+    recoveryTime: 0
     damageMultiplier: 1.2
     animationSpeed: 0.7
     hyperArmour: 0.5
+    lungeDistance: 1
+    maxLungeStretch: 3
     followUpChance: 0.5
     speedVariation: 0.1
   - name: RightHand
@@ -897,9 +902,12 @@ MonoBehaviour:
     cooldown: 3.5
     weight: 1.5
     trackTime: 0.35
+    recoveryTime: 0
     damageMultiplier: 0.9
     animationSpeed: 0.7
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   - name: Double Fist
@@ -910,9 +918,12 @@ MonoBehaviour:
     cooldown: 7
     weight: 1
     trackTime: 0.5
+    recoveryTime: 0
     damageMultiplier: 1.5
     animationSpeed: 1
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   - name: Ground Pound
@@ -923,9 +934,12 @@ MonoBehaviour:
     cooldown: 7
     weight: 1
     trackTime: 0.5
+    recoveryTime: 0
     damageMultiplier: 1.6
     animationSpeed: 0.6
     hyperArmour: 0.5
+    lungeDistance: 0
+    maxLungeStretch: 2
     followUpChance: 0.5
     speedVariation: 0.1
   recoveryTime: 1.6
@@ -954,13 +968,7 @@ MonoBehaviour:
   animator: {fileID: 0}
   lockOnTransform: {fileID: 8275268700521910103}
   damageType: 0
-  projectile:
-    prefab: {fileID: 0}
-    muzzle: {fileID: 0}
-    speed: 12
-    lifetime: 4
-    homing: 0
-    turnSpeed: 180
+  projectiles: []
   attackSpeedMultiplier: 1
   grabReach: 0.4
   grabPoint: {fileID: 0}

@@ -6,6 +6,7 @@ public class Shield : MonoBehaviour
 {
     KnightCombat knight;
     public string blockHitAnim;
+    [SerializeField] float blockAngle = 70f;
 
     public CharacterStats Owner { get; private set; }
 
@@ -19,5 +20,20 @@ public class Shield : MonoBehaviour
     {
         knight.Blocked(attacker);
         knight.animator.Play(blockHitAnim);
+    }
+
+    public static bool TryBlock(CharacterStats victim, CharacterCombat attacker, Vector3 hitFrom)
+    {
+        Shield shield = victim.GetComponentInChildren<Shield>();
+        if (shield == null || !shield.knight.ShieldRaised)
+            return false;
+
+        Vector3 toHit = hitFrom - victim.transform.position;
+        toHit.y = 0f;
+        if (Vector3.Angle(victim.transform.forward, toHit) > shield.blockAngle)
+            return false;
+
+        shield.Block(attacker);
+        return true;
     }
 }

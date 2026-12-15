@@ -2047,7 +2047,8 @@ MonoBehaviour:
   isHeavy: 0
   isBoss: 0
   uiAnchor: {fileID: 335042476410302672}
-  deathAnimations: 1
+  staggerAnimations: 2
+  deathAnimations: 4
   corpseTime: 3
 --- !u!136 &7324647810243972546
 CapsuleCollider:

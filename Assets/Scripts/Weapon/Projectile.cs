@@ -130,6 +130,13 @@ public class Projectile : MonoBehaviour, IResettable
             return;
         }
 
+        // Came in from where the shield is facing, so it's blocked even if it reached the body first
+        if (Shield.TryBlock(victim, owner, transform.position - transform.forward))
+        {
+            Stop();
+            return;
+        }
+
         owner.DealDamage(victim);
 
         if (piercing)

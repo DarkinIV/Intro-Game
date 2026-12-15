@@ -22,6 +22,7 @@ public class PlayerController : MonoBehaviour
     static readonly int DrinkTrigger = Animator.StringToHash("Drink");
     static readonly int HitTrigger = Animator.StringToHash("Hit");
     static readonly int StaggerTrigger = Animator.StringToHash("Stagger");
+    static readonly int KnockdownTrigger = Animator.StringToHash("Knockdown");
     #endregion
 
     // Reused by the ground, wall and ceiling checks so they don't make new arrays every frame
@@ -867,12 +868,29 @@ public class PlayerController : MonoBehaviour
         animator.SetTrigger(HitTrigger);
     }
 
-    // Hits wore our poise down to nothing (CharacterStats works that out), or a grab dropped us
+    // Hits wore our poise down to nothing (CharacterStats works that out), or a grab dropped us.
+    // A big enough hit knocks us down instead.
     void Stagger()
     {
         InterruptActions();
         animator.ResetTrigger(HitTrigger);
-        animator.SetTrigger(StaggerTrigger);
+        animator.SetTrigger(stats.IsKnockedDown ? KnockdownTrigger : StaggerTrigger);
+    }
+
+    // The hit reactions push us back with root motion. While reeling it goes through the
+    // CharacterController so walls stop us, everything else moves us like before.
+    void OnAnimatorMove()
+    {
+        if (stats.IsReeling && !IsGrabbed && controller.enabled)
+        {
+            Vector3 push = animator.deltaPosition;
+            push.y = 0f;
+            controller.Move(push);
+        }
+        else
+        {
+            animator.ApplyBuiltinRootMotion();
+        }
     }
 
     // Called by EnemyCombat.StartGrab. We're held until it lets go (ReleaseGrab, or its attack ends).
